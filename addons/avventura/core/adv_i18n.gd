@@ -8,7 +8,8 @@ extends RefCounted
 
 ## Native names for the language menu (others fall back to Godot's English name).
 const NATIVE_NAMES := {"it": "Italiano", "en": "English", "fr": "Français", "de": "Deutsch",
-	"es": "Español", "pt": "Português", "nl": "Nederlands", "pl": "Polski"}
+	"es": "Español", "pt": "Português", "nl": "Nederlands", "pl": "Polski", "hu": "Magyar",
+	"cs": "Čeština"}
 
 
 ## Parses a .po file into {msgid: msgstr}, skipping the header and untranslated entries.

@@ -6,14 +6,12 @@ uid="uid://ct5p85fbuoh26"
 
 [deps]
 
-files=["res://addons/avventura/i18n/avventura.en.translation", "res://addons/avventura/i18n/avventura.it.translation", "res://addons/avventura/i18n/avventura.de.translation", "res://addons/avventura/i18n/avventura.es.translation", "res://addons/avventura/i18n/avventura.fr.translation"]
+files=["res://addons/avventura/i18n/avventura.en.translation", "res://addons/avventura/i18n/avventura.it.translation", "res://addons/avventura/i18n/avventura.de.translation", "res://addons/avventura/i18n/avventura.es.translation", "res://addons/avventura/i18n/avventura.fr.translation", "res://addons/avventura/i18n/avventura.pt.translation", "res://addons/avventura/i18n/avventura.pl.translation", "res://addons/avventura/i18n/avventura.hu.translation", "res://addons/avventura/i18n/avventura.cs.translation"]
 
 source_file="res://addons/avventura/i18n/avventura.csv"
-dest_files=["res://addons/avventura/i18n/avventura.en.translation", "res://addons/avventura/i18n/avventura.it.translation", "res://addons/avventura/i18n/avventura.de.translation", "res://addons/avventura/i18n/avventura.es.translation", "res://addons/avventura/i18n/avventura.fr.translation"]
+dest_files=["res://addons/avventura/i18n/avventura.en.translation", "res://addons/avventura/i18n/avventura.it.translation", "res://addons/avventura/i18n/avventura.de.translation", "res://addons/avventura/i18n/avventura.es.translation", "res://addons/avventura/i18n/avventura.fr.translation", "res://addons/avventura/i18n/avventura.pt.translation", "res://addons/avventura/i18n/avventura.pl.translation", "res://addons/avventura/i18n/avventura.hu.translation", "res://addons/avventura/i18n/avventura.cs.translation"]
 
 [params]
 
 compress=1
 delimiter=0
-unescape_keys=false
-unescape_translations=true

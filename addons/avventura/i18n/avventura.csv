@@ -1,51 +1,51 @@
-keys,en,it,de,es,fr
-Esc: skip,Esc: skip,Esc: salta,Esc: überspringen,Esc: saltar,Échap : passer
-Give %s to %s,Give %s to %s,Dai %s a %s,Gib %s an %s,Dar %s a %s,Donner %s à %s
-Use %s with %s,Use %s with %s,Usa %s con %s,Benutze %s mit %s,Usar %s con %s,Utiliser %s avec %s
-New game,New game,Nuova partita,Neues Spiel,Nueva partida,Nouvelle partie
-Continue,Continue,Continua,Fortsetzen,Continuar,Continuer
-Load,Load,Carica,Laden,Cargar,Charger
-Save,Save,Salva,Speichern,Guardar,Sauvegarder
-Settings,Settings,Impostazioni,Einstellungen,Opciones,Options
-Quit,Quit,Esci,Beenden,Salir,Quitter
-Resume,Resume,Riprendi,Weiterspielen,Reanudar,Reprendre
-Main menu,Main menu,Menu principale,Hauptmenü,Menú principal,Menu principal
-Chapters,Chapters,Scegli scena,Kapitel,Capítulos,Chapitres
-Pause,Pause,Pausa,Pause,Pausa,Pause
-Score: %d of %d,Score: %d of %d,Punteggio: %d su %d,Punkte: %d von %d,Puntuación: %d de %d,Score : %d sur %d
-Game saved,Game saved,Partita salvata,Spiel gespeichert,Partida guardada,Partie sauvegardée
-You can't save now,You can't save now,Non puoi salvare adesso,Du kannst jetzt nicht speichern,Ahora no puedes guardar,Impossible de sauvegarder maintenant
-Back,Back,Indietro,Zurück,Atrás,Retour
-No saved games,No saved games,Nessuna partita salvata,Keine gespeicherten Spiele,No hay partidas guardadas,Aucune partie sauvegardée
-Slot %d,Slot %d,Slot %d,Platz %d,Ranura %d,Emplacement %d
-empty,empty,vuoto,leer,vacío,vide
-Text speed,Text speed,Velocità del testo,Textgeschwindigkeit,Velocidad del texto,Vitesse du texte
-Auto-advance text,Auto-advance text,Testo automatico,Text automatisch weiter,Avance automático del texto,Texte automatique
-Music volume,Music volume,Volume musica,Musiklautstärke,Volumen de la música,Volume de la musique
-Effects volume,Effects volume,Volume effetti,Effektlautstärke,Volumen de los efectos,Volume des effets
-Fullscreen,Fullscreen,Schermo intero,Vollbild,Pantalla completa,Plein écran
-Command (help for the list),Command (help for the list),Comando (help per l'elenco),Befehl (help für die Liste),Comando (help para la lista),Commande (help pour la liste)
-Inventory,Inventory,Inventario,Inventar,Inventario,Inventaire
-Inventory is empty,Inventory is empty,L'inventario è vuoto,Das Inventar ist leer,El inventario está vacío,L'inventaire est vide
-Nothing special.,Nothing special.,Niente di speciale.,Nichts Besonderes.,Nada especial.,Rien de spécial.
-No answer.,No answer.,Nessuna risposta.,Keine Antwort.,No hay respuesta.,Pas de réponse.
-I can't pick that up.,I can't pick that up.,Non posso prenderlo.,Das kann ich nicht nehmen.,No puedo cogerlo.,Je ne peux pas prendre ça.
-It doesn't open.,It doesn't open.,Non si apre.,Lässt sich nicht öffnen.,No se abre.,Ça ne s'ouvre pas.
-It doesn't close.,It doesn't close.,Non si chiude.,Lässt sich nicht schließen.,No se cierra.,Ça ne se ferme pas.
-It won't move.,It won't move.,Non si muove.,Es bewegt sich nicht.,No se mueve.,Ça ne bouge pas.
-That doesn't work.,That doesn't work.,Non funziona.,Das funktioniert nicht.,Eso no funciona.,Ça ne marche pas.
-Walk to,Walk to,Vai a,Gehe zu,Ir a,Aller à
-Give,Give,Dai,Gib,Dar,Donner
-Pick up,Pick up,Raccogli,Nimm,Coger,Prendre
-Use,Use,Usa,Benutze,Usar,Utiliser
-Open,Open,Apri,Öffne,Abrir,Ouvrir
-Look at,Look at,Esamina,Betrachte,Mirar,Regarder
-Push,Push,Spingi,Drücke,Empujar,Pousser
-Close,Close,Chiudi,Schließe,Cerrar,Fermer
-Talk to,Talk to,Parla con,Rede mit,Hablar con,Parler à
-Pull,Pull,Tira,Ziehe,Tirar de,Tirer
-with,with,con,mit,con,avec
-to,to,a,an,a,à
-Menu,Menu,Menu,Menü,Menú,Menu
-I can't get there from here.,I can't get there from here.,Da qui non ci arrivo.,Da komme ich von hier nicht hin.,Desde aquí no llego.,Je ne peux pas y aller d'ici.
-Language,Language,Lingua,Sprache,Idioma,Langue
+keys,en,it,de,es,fr,pt,pl,hu,cs
+Esc: skip,Esc: skip,Esc: salta,Esc: überspringen,Esc: saltar,Échap : passer,Esc: pular,Esc: pomiń,Esc: kihagyás,Esc: přeskočit
+Give %s to %s,Give %s to %s,Dai %s a %s,Gib %s an %s,Dar %s a %s,Donner %s à %s,Dar %s para %s,Daj %s: %s,Add: %s → %s,Dej %s: %s
+Use %s with %s,Use %s with %s,Usa %s con %s,Benutze %s mit %s,Usar %s con %s,Utiliser %s avec %s,Usar %s com %s,Użyj %s z %s,Használd: %s + %s,Použij %s s %s
+New game,New game,Nuova partita,Neues Spiel,Nueva partida,Nouvelle partie,Novo jogo,Nowa gra,Új játék,Nová hra
+Continue,Continue,Continua,Fortsetzen,Continuar,Continuer,Continuar,Kontynuuj,Folytatás,Pokračovat
+Load,Load,Carica,Laden,Cargar,Charger,Carregar,Wczytaj,Betöltés,Nahrát
+Save,Save,Salva,Speichern,Guardar,Sauvegarder,Salvar,Zapisz,Mentés,Uložit
+Settings,Settings,Impostazioni,Einstellungen,Opciones,Options,Configurações,Ustawienia,Beállítások,Nastavení
+Quit,Quit,Esci,Beenden,Salir,Quitter,Sair,Wyjdź,Kilépés,Konec
+Resume,Resume,Riprendi,Weiterspielen,Reanudar,Reprendre,Retomar,Wznów,Folytatás,Pokračovat
+Main menu,Main menu,Menu principale,Hauptmenü,Menú principal,Menu principal,Menu principal,Menu główne,Főmenü,Hlavní nabídka
+Chapters,Chapters,Scegli scena,Kapitel,Capítulos,Chapitres,Capítulos,Rozdziały,Fejezetek,Kapitoly
+Pause,Pause,Pausa,Pause,Pausa,Pause,Pausa,Pauza,Szünet,Pauza
+Score: %d of %d,Score: %d of %d,Punteggio: %d su %d,Punkte: %d von %d,Puntuación: %d de %d,Score : %d sur %d,Pontuação: %d de %d,Wynik: %d z %d,Pontszám: %d / %d,Skóre: %d z %d
+Game saved,Game saved,Partita salvata,Spiel gespeichert,Partida guardada,Partie sauvegardée,Jogo salvo,Gra zapisana,Játék mentve,Hra uložena
+You can't save now,You can't save now,Non puoi salvare adesso,Du kannst jetzt nicht speichern,Ahora no puedes guardar,Impossible de sauvegarder maintenant,Não é possível salvar agora,Teraz nie można zapisać,Most nem lehet menteni,Teď nelze uložit
+Back,Back,Indietro,Zurück,Atrás,Retour,Voltar,Wstecz,Vissza,Zpět
+No saved games,No saved games,Nessuna partita salvata,Keine gespeicherten Spiele,No hay partidas guardadas,Aucune partie sauvegardée,Nenhum jogo salvo,Brak zapisanych gier,Nincs mentett játék,Žádné uložené hry
+Slot %d,Slot %d,Slot %d,Platz %d,Ranura %d,Emplacement %d,Espaço %d,Miejsce %d,%d. hely,Pozice %d
+empty,empty,vuoto,leer,vacío,vide,vazio,puste,üres,prázdné
+Text speed,Text speed,Velocità del testo,Textgeschwindigkeit,Velocidad del texto,Vitesse du texte,Velocidade do texto,Szybkość tekstu,Szöveg sebessége,Rychlost textu
+Auto-advance text,Auto-advance text,Testo automatico,Text automatisch weiter,Avance automático del texto,Texte automatique,Avançar texto automaticamente,Automatyczny tekst,Automatikus szöveg,Automatický text
+Music volume,Music volume,Volume musica,Musiklautstärke,Volumen de la música,Volume de la musique,Volume da música,Głośność muzyki,Zene hangereje,Hlasitost hudby
+Effects volume,Effects volume,Volume effetti,Effektlautstärke,Volumen de los efectos,Volume des effets,Volume dos efeitos,Głośność efektów,Effektek hangereje,Hlasitost efektů
+Fullscreen,Fullscreen,Schermo intero,Vollbild,Pantalla completa,Plein écran,Tela cheia,Pełny ekran,Teljes képernyő,Celá obrazovka
+Command (help for the list),Command (help for the list),Comando (help per l'elenco),Befehl (help für die Liste),Comando (help para la lista),Commande (help pour la liste),Comando (help para a lista),Polecenie (help: lista),Parancs (help: lista),Příkaz (help: seznam)
+Inventory,Inventory,Inventario,Inventar,Inventario,Inventaire,Inventário,Ekwipunek,Tárgyak,Inventář
+Inventory is empty,Inventory is empty,L'inventario è vuoto,Das Inventar ist leer,El inventario está vacío,L'inventaire est vide,O inventário está vazio,Ekwipunek jest pusty,Nincs nálad semmi,Inventář je prázdný
+Nothing special.,Nothing special.,Niente di speciale.,Nichts Besonderes.,Nada especial.,Rien de spécial.,Nada de especial.,Nic szczególnego.,Semmi különös.,Nic zvláštního.
+No answer.,No answer.,Nessuna risposta.,Keine Antwort.,No hay respuesta.,Pas de réponse.,Nenhuma resposta.,Brak odpowiedzi.,Nincs válasz.,Žádná odpověď.
+I can't pick that up.,I can't pick that up.,Non posso prenderlo.,Das kann ich nicht nehmen.,No puedo cogerlo.,Je ne peux pas prendre ça.,Não posso pegar isso.,Nie mogę tego podnieść.,Ezt nem tudom felvenni.,Tohle nemůžu sebrat.
+It doesn't open.,It doesn't open.,Non si apre.,Lässt sich nicht öffnen.,No se abre.,Ça ne s'ouvre pas.,Não abre.,Nie otwiera się.,Nem nyílik.,Nejde to otevřít.
+It doesn't close.,It doesn't close.,Non si chiude.,Lässt sich nicht schließen.,No se cierra.,Ça ne se ferme pas.,Não fecha.,Nie zamyka się.,Nem csukódik.,Nejde to zavřít.
+It won't move.,It won't move.,Non si muove.,Es bewegt sich nicht.,No se mueve.,Ça ne bouge pas.,Não se mexe.,Ani drgnie.,Meg se moccan.,Ani se nehne.
+That doesn't work.,That doesn't work.,Non funziona.,Das funktioniert nicht.,Eso no funciona.,Ça ne marche pas.,Isso não funciona.,To nie działa.,Ez nem működik.,To nefunguje.
+Walk to,Walk to,Vai a,Gehe zu,Ir a,Aller à,Ir para,Idź do,Menj,Jdi k
+Give,Give,Dai,Gib,Dar,Donner,Dar,Daj,Adj,Dej
+Pick up,Pick up,Raccogli,Nimm,Coger,Prendre,Pegar,Podnieś,Vedd fel,Seber
+Use,Use,Usa,Benutze,Usar,Utiliser,Usar,Użyj,Használd,Použij
+Open,Open,Apri,Öffne,Abrir,Ouvrir,Abrir,Otwórz,Nyisd ki,Otevři
+Look at,Look at,Esamina,Betrachte,Mirar,Regarder,Olhar,Obejrzyj,Nézd meg,Prozkoumej
+Push,Push,Spingi,Drücke,Empujar,Pousser,Empurrar,Pchnij,Told,Tlač
+Close,Close,Chiudi,Schließe,Cerrar,Fermer,Fechar,Zamknij,Csukd be,Zavři
+Talk to,Talk to,Parla con,Rede mit,Hablar con,Parler à,Falar com,Mów do,Beszélj,Mluv s
+Pull,Pull,Tira,Ziehe,Tirar de,Tirer,Puxar,Ciągnij,Húzd,Táhni
+with,with,con,mit,con,avec,com,z,+,s
+to,to,a,an,a,à,para,dla,→,pro
+Menu,Menu,Menu,Menü,Menú,Menu,Menu,Menu,Menü,Nabídka
+I can't get there from here.,I can't get there from here.,Da qui non ci arrivo.,Da komme ich von hier nicht hin.,Desde aquí no llego.,Je ne peux pas y aller d'ici.,Daqui não consigo chegar lá.,Stąd tam nie dojdę.,Innen nem jutok oda.,Odsud se tam nedostanu.
+Language,Language,Lingua,Sprache,Idioma,Langue,Idioma,Język,Nyelv,Jazyk
