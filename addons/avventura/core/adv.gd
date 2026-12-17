@@ -65,6 +65,8 @@ var camera: Camera2D
 var gui: Node
 ## Optional res://game/game.gd, instantiated at start: its functions are callable from AdvScript.
 var game_script: Node
+## The scene toolkit when game.gd does not extend it (null when it does): see find_script_method.
+var toolkit: AdvToolkit
 var mode := Mode.IDLE
 ## Instant mode: no walking animation, no text delays. Used by tests and headless play.
 var fast := false
@@ -267,6 +269,14 @@ func _build_world() -> void:
 			game_script = s.new()
 			game_script.name = "GameScript"
 			add_child(game_script)
+	# the scene toolkit (core/adv_toolkit.gd): a game.gd that extends it has it already; otherwise
+	# (no game.gd, or one that extends Node) it answers the `call`s game.gd does not
+	if not (game_script is AdvToolkit):
+		toolkit = AdvToolkit.new()
+		toolkit.name = "Toolkit"
+		add_child(toolkit)
+		if game_script == null:
+			game_script = toolkit
 
 
 func _create_gui() -> void:
@@ -1680,12 +1690,14 @@ func clear_recent() -> void:
 	_recent = PackedStringArray()
 
 
-## A GDScript object (room script or game.gd) that has [param method].
+## A GDScript object (room script, game.gd or the scene toolkit) that has [param method].
 func find_script_method(method: String) -> Object:
 	if room and room.has_method(method):
 		return room
 	if game_script and game_script.has_method(method):
 		return game_script
+	if toolkit and toolkit.has_method(method):
+		return toolkit
 	return null
 
 

@@ -7,6 +7,11 @@ start a at default
 var counter = 0
 var log = ""
 var started = false
+# the scene toolkit's results (al_volo, bottoni) and what fast mode gives them
+var al_volo_ok = false
+var al_volo_prova = true
+var bottone_scelto = 0
+var bottone_prova = 2
 
 on start:
     set started = true

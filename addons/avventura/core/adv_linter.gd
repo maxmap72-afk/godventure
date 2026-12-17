@@ -482,6 +482,9 @@ func _scan_node(n: Node, info: Dictionary) -> void:
 
 
 func _scan_game_script() -> void:
+	# the scene toolkit's functions can always be called (core/adv_toolkit.gd)
+	for m in load("res://addons/avventura/core/adv_toolkit.gd").get_script_method_list():
+		game_methods[m.name] = true
 	var p := reg.game_dir + "/game.gd"
 	if ResourceLoader.exists(p):
 		var s = load(p)
