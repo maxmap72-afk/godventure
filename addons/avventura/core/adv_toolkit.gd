@@ -1713,6 +1713,110 @@ func fumo_fine() -> void:
 	get_tree().create_timer(p.lifetime + 0.3).timeout.connect(p.queue_free)
 
 
+## Dust kicked up round the feet of a room object that walks (a procession, a herd, a cart moved with
+## `percorso`): light brown specks, square like the pixels of the paintings, rising from where its picture
+## touches the ground up to about `alto` pixels (the legs) and settling behind it as it goes, so that steps
+## drawn in few frames do not show their slipping. The feet are found in the object's picture (its first
+## frame): the columns whose opaque pixels reach the bottom, not the gaps between the figures. `quanta`
+## scales the number of specks. It goes on until `polvere_fine`; a second call changes nothing.
+func polvere(id: String, alto: float = 40.0, quanta: float = 1.0) -> void:
+	var adv = get_node("/root/Adv")
+	if adv.room == null or adv.fast or adv.skipping:
+		return
+	var n: Node2D = adv.room.find_hotspot(id)
+	if n == null or n.has_node("Polvere"):
+		return
+	var piedi := _piedi(n)
+	if piedi.is_empty():
+		return
+	var p := CPUParticles2D.new()
+	p.name = "Polvere"
+	p.z_index = 1   # over the legs
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
+	p.emission_points = piedi
+	p.amount = clampi(int(piedi.size() * 0.35 * quanta), 12, 600)
+	p.lifetime = 1.6
+	p.direction = Vector2(-0.35, -1)
+	p.spread = 35.0
+	p.initial_velocity_min = alto * 0.35
+	p.initial_velocity_max = alto * 0.9
+	p.damping_min = alto * 0.2
+	p.damping_max = alto * 0.45
+	p.gravity = Vector2(-6, 4)
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 4.0
+	var c := Curve.new()
+	c.max_value = 3.0
+	c.add_point(Vector2(0.0, 0.7))
+	c.add_point(Vector2(1.0, 2.2))
+	p.scale_amount_curve = c
+	var g := Gradient.new()
+	g.set_color(0, Color(0.84, 0.72, 0.53, 0.0))
+	g.set_color(1, Color(0.74, 0.62, 0.45, 0.0))
+	g.add_point(0.12, Color(0.86, 0.74, 0.55, 0.75))
+	g.add_point(0.55, Color(0.80, 0.68, 0.50, 0.45))
+	p.color_ramp = g
+	n.add_child(p)
+	p.emitting = true
+
+
+## The dust of `polvere` settles: no more specks, the last ones fade, then it goes.
+func polvere_fine(id: String) -> void:
+	var adv = get_node("/root/Adv")
+	var n: Node2D = adv.room.find_hotspot(id) if adv.room else null
+	var p: CPUParticles2D = n.get_node_or_null("Polvere") if n else null
+	if p == null:
+		return
+	p.name = "PolvereFinita"
+	p.emitting = false
+	get_tree().create_timer(p.lifetime + 0.3).timeout.connect(p.queue_free)
+
+
+## Where a room object's picture touches the ground, in the object's own coordinates: for each column
+## of its first sprite (the first frame of an animated one) whose opaque pixels reach within a few pixels
+## of the lowest of them all, the point at its foot. A shadow under it (see-through) is left out.
+func _piedi(n: Node2D) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var s: Node2D = null
+	var tex: Texture2D = null
+	for c in n.get_children():
+		if c is AnimatedSprite2D and c.sprite_frames and c.sprite_frames.has_animation(c.animation):
+			s = c
+			tex = c.sprite_frames.get_frame_texture(c.animation, 0)
+			break
+		if c is Sprite2D and c.texture:
+			s = c
+			tex = c.texture
+			break
+	if tex == null:
+		return out
+	var img: Image = tex.get_image()
+	if img == null or img.is_empty():
+		return out
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var fondo := PackedInt32Array()
+	fondo.resize(w)
+	var piu_basso := -1
+	for x in w:
+		fondo[x] = -1
+		for y in range(h - 1, maxi(h - 120, -1), -1):
+			if img.get_pixel(x, y).a > 0.85:
+				fondo[x] = y
+				piu_basso = maxi(piu_basso, y)
+				break
+	if piu_basso < 0:
+		return out
+	var size := Vector2(w, h)
+	var off: Vector2 = s.offset - (size / 2.0 if s.centered else Vector2.ZERO)
+	for x in range(0, w, 2):
+		if fondo[x] >= piu_basso - 10:
+			out.append(s.transform * (off + Vector2(x + 0.5, fondo[x] - 2.0)))
+	return out
+
+
 ## Vapour rising all along a room object while `acceso` (frost on a car).
 ## (x, y) is the middle of its bottom at rest, `largo` and `alto` its size. It belongs to the object, so
 ## it is drawn with it, over what is behind it and under what is in front.
