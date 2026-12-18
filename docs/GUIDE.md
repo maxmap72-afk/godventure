@@ -141,7 +141,9 @@ Typical children:
   in darkness: only a circle of light is visible around the character in `lit_by` (empty = the
   player, `-` = nobody, total darkness) and around its child Marker2D nodes (fixed lights,
   radius in the `radius` metadata). The parts already lit stay dimly visible, so the map is
-  revealed by exploring; what has been seen is kept in the save.
+  revealed by exploring; what has been seen is kept in the save. With a `cover` picture (the
+  room's size) the dark shows that picture instead of black: the roofs over a maze of alleys seen
+  from above, opening only around whoever walks under them.
 - **Trails (maps)** – `AdvWalkPath` nodes (Line2D): for map rooms seen from above, Monkey
   Island style. If the room has at least one, characters walk only along the lines (joined
   where they cross or where a vertex touches another line) and the walk areas are ignored. A
@@ -575,8 +577,32 @@ func right_combination(n) -> bool:     # if right_combination(code):
 	return n == 1234
 ```
 
-**Global functions.** The same goes for `game/game.gd` (it extends `Node`), created at
-startup.
+**Global functions.** The same goes for `game/game.gd` (it extends `Node`, or `AdvToolkit`
+to have the scene toolkit below and add to it), created at startup.
+
+**The scene toolkit.** `addons/avventura/core/adv_toolkit.gd` has functions that cutscenes
+often need, ready for `call`: a game with no `game.gd` gets them as they are, a `game.gd` that
+`extends AdvToolkit` has them and adds its own, and one that extends `Node` keeps its own
+functions while the toolkit answers for the rest. Their names are Italian, like the games they
+come from. They are all silent, or jump to their end, in fast mode (the tests) and while a
+cutscene is skipped, so skipping never leaves a scene halfway. Pictures and sounds are looked up
+in the game folder (`GAME` below); the doc comment above each function in the file says more.
+
+| Group | Functions |
+|---|---|
+| Screen | `buio(on, secs)` black screen under the interface; `didascalia(text, hold, secs, picture)` a card ("Paris, 1936"), `didascalia_attesa()`; `primo_piano(name)` / `primo_piano_fine()` a close-up `GAME/primi_piani/NAME.png`; `stacco(name, secs)` a cutaway on the music |
+| Sounds | `suono(name, db, after, loop)` / `suono_fine` / `suono_a(name, secs)`; `ambiente(name)` the room's ambience; `continuo` / `squilla` sounds that go on (an engine, a phone); `verso(char, sound)` a character's cry; `tuoni`; `silenzio()` |
+| Music | `musica(name, once)` (going round from `giri[name]` seconds), `musica_dopo`, `musica_intermezzo`, `musica_via`, `musica_a(secs)` waits for a hit, `fine_musica(next)`, `ambiente_senza_musica` |
+| Moving | `scivola(char, x, y, secs, anim)` carried along; `corri`, `scappa`; `salta`; `sbalzo`, `caduta`, `rinculo`; `accosta(a, b)` until the figures touch; `bacia`; `trascina` pushing; `raggiungi`; `dietro`; `percorso(id, ax, ay, "x,y;x,y", secs)` a room object driven like a vehicle, `percorso_fine`, `ruota`; `svanisci`, `dissolvi`, `ricompari`; `in_cima`, `cliccabile`, `sconosciuto`; `guarda(char, other)` keeps turning to someone; `di_fianco`; `di_lontano` a line shouted from afar |
+| Carried, thrown | `in_spalla`, `posa_carico`, `via_carichi`; `in_mano`; `lancia_oggetto`, `lancia_punto`, `getta` |
+| Effects | `lampo` a flash; `scintille`, `scintille_su`; `esplosione`, `incendio`; `fumo`, `fumo_fine`; `polvere(id)` / `polvere_fine` dust at the feet of something walking; `vapore`; `pezzi_carta`; `colpo` a punch landing; `sparo`, `sparo_di` |
+| Commands | `al_volo(text, secs)` a button to click in time (result `al_volo_ok`, in the tests `al_volo_prova`); `bottoni(a, b, c)` a choice of a moment (`bottone_scelto`, in the tests `bottone_prova`): declare those variables |
+| Map, minigames | `apri_mappa(room)` / `chiudi_mappa(fallback)` (variables `mappa_da`, `mappa_x`, `mappa_y`); `linea_rossa("x,y;x,y", secs)` a journey's line; `minigioco(name)` runs `GAME/minigiochi/NAME.gd` (result `NAME_esito`, in the tests `NAME_prova`) |
+
+The look of cards and buttons: `colore_didascalia`, `colore_didascalia_bordo`, `colore_bottone`,
+`colore_bottone_bordo`, `colore_barra`, `dimensione_didascalia`, `dimensione_bottoni` (set them in
+`_init()` of your `game.gd`), and the font `GAME/gui/font.ttf`. A `game.gd` that overrides `_ready`
+or `_process` calls `super()` / `super(delta)`.
 
 **The engine from GDScript.** The `Adv` autoload offers the same commands as the scripts:
 

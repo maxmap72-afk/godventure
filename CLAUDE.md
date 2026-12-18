@@ -47,7 +47,7 @@ game/rooms/<id>/<id>.tscn  room scene (root AdvRoom); script <id>.adv next to it
 game/characters/<id>/<id>.tscn   optional character scene (AnimatedSprite2D); otherwise a placeholder puppet
 game/tests/*.advtest       walkthrough tests (console commands + `expect`)
 game/audio/<name>.ogg      used by `sound NAME` / `music NAME`; `menu.*` loops on the title screen
-game/game.gd               optional GDScript whose functions AdvScript can `call`
+game/game.gd               optional GDScript whose functions AdvScript can `call` (`extends AdvToolkit` for the scene toolkit)
 addons/avventura/          the engine (core/, nodes/, gui/, editor/)
 tools/adv.py, tools/adv_mcp.py   CLI and MCP server
 tools/ags/                 AGS 3.x importer: `ags_import.py game AGS_DIR` (whole project), crm.py (rooms),
@@ -90,7 +90,7 @@ property of a node, then exported properties. Useful node types:
   exit doesn't fire). `AdvRoom.walk_speed_scale` speeds up tiny map figures.
 - `AdvDarkness` (ColorRect, direct child of the room) – dungeon darkness: a circle of light around
   `lit_by` (a character id, "" = the player, "-" = nobody) and around child Marker2D lights
-  (`metadata/radius`); explored parts stay dimly visible (fog of war, kept in the save).
+  (`metadata/radius`); explored parts stay dimly visible (fog of war, kept in the save); `cover` (a Texture2D the room's size) is shown in the dark instead of black.
 - `AdvCharacter` (Area2D) for NPCs fixed in one room; engine-managed characters are declared
   in characters.adv with `room = ...` and `at = MARKER` instead.
 After editing scenes restart the play session (`adventure_play` with `restart: true`).
@@ -139,6 +139,7 @@ content: when you change one, update the other too.
 - `core/adv_registry.gd` – loads all `.adv`, handler lookup; `adv_state.gd` – saved state.
 - `core/adv_controller.gd` – text command language (console, TCP remote, batch, tests).
 - `core/adv_linter.gd`, `adv_scaffold.gd`, `adv_pathfinder.gd` (visibility graph).
+- `core/adv_toolkit.gd` – the scene toolkit (`call scivola(...)`, `primo_piano`, `suono`, `al_volo`...): game.gd extends it, or it answers alone.
 - `nodes/` – AdvRoom, AdvHotspot, AdvCharacter (placeholder puppet), AdvWalkArea, AdvWalkPath, AdvWalkBehind, AdvDarkness, AdvEntry.
 - `core/adv_i18n.gd` – .po translations (load, collect texts); `tools/i18n.py` writes the files.
 - `gui/` – AdvGui base, TwoClickGui (default), ScummGui, AgsGui (icon bar + inventory window); `editor/` – workspace tab, highlighter.

@@ -137,7 +137,9 @@ Figli tipici:
   si vede solo un cerchio di luce attorno al personaggio in `lit_by` (vuoto = il giocatore, `-` =
   nessuno, buio totale) e attorno ai Marker2D figli (luci fisse, raggio nel metadato `radius`).
   Le parti già illuminate restano visibili in penombra, così la mappa si scopre esplorando; quello
-  che è stato visto resta nel salvataggio.
+  che è stato visto resta nel salvataggio. Con un'immagine `cover` (grande come la stanza) il buio
+  mostra quell'immagine invece del nero: i tetti sopra un labirinto di vicoli visto dall'alto, che si
+  aprono solo intorno a chi ci cammina sotto.
 - **Sentieri (mappe)** – nodi `AdvWalkPath` (Line2D): per le stanze-mappa viste dall'alto,
   alla Monkey Island. Se la stanza ne ha almeno uno, i personaggi camminano solo lungo le linee
   (unite dove si incrociano o dove un vertice tocca un'altra linea) e le aree di camminata sono
@@ -572,7 +574,32 @@ func combinazione_giusta(n) -> bool:  # if combinazione_giusta(codice):
 	return n == 1234
 ```
 
-**Funzioni globali.** Lo stesso vale per `game/game.gd` (estende `Node`), creato all'avvio.
+**Funzioni globali.** Lo stesso vale per `game/game.gd` (estende `Node`, oppure `AdvToolkit`
+per avere gli strumenti di scena qui sotto e aggiungerne), creato all'avvio.
+
+**Gli strumenti di scena.** `addons/avventura/core/adv_toolkit.gd` ha funzioni che servono
+spesso nelle scene animate, pronte per `call`: un gioco senza `game.gd` le ha così come sono, un
+`game.gd` che fa `extends AdvToolkit` le ha e ne aggiunge di sue, e uno che estende `Node` tiene
+le sue mentre gli strumenti rispondono per le altre. I nomi sono italiani, come i giochi da cui
+vengono. Tutte tacciono, o saltano alla fine, in modalità veloce (i test) e mentre si salta una
+scena, così saltare non lascia mai una scena a metà. Immagini e suoni si cercano nella cartella
+del gioco (`GAME` qui sotto); il commento sopra ogni funzione, nel file, dice di più.
+
+| Gruppo | Funzioni |
+|---|---|
+| Schermo | `buio(acceso, secs)` schermo nero sotto l'interfaccia; `didascalia(testo, tieni, secs, sfondo)` un cartello ("Parigi, 1936"), `didascalia_attesa()`; `primo_piano(nome)` / `primo_piano_fine()` un primo piano `GAME/primi_piani/NOME.png`; `stacco(nome, secs)` uno stacco sulla musica |
+| Suoni | `suono(nome, db, dopo, giro)` / `suono_fine` / `suono_a(nome, secs)`; `ambiente(nome)` l'ambiente della stanza; `continuo` / `squilla` suoni che durano (un motore, un telefono); `verso(pers, suono)` il verso di un personaggio; `tuoni`; `silenzio()` |
+| Musica | `musica(nome, una_volta)` (che riparte da `giri[nome]` secondi), `musica_dopo`, `musica_intermezzo`, `musica_via`, `musica_a(secs)` aspetta un colpo, `fine_musica(poi)`, `ambiente_senza_musica` |
+| Movimento | `scivola(pers, x, y, secs, anim)` portato; `corri`, `scappa`; `salta`; `sbalzo`, `caduta`, `rinculo`; `accosta(a, b)` finché le figure si toccano; `bacia`; `trascina` spingendo; `raggiungi`; `dietro`; `percorso(id, ax, ay, "x,y;x,y", secs)` un oggetto della stanza guidato come un veicolo, `percorso_fine`, `ruota`; `svanisci`, `dissolvi`, `ricompari`; `in_cima`, `cliccabile`, `sconosciuto`; `guarda(pers, altro)` si gira sempre verso qualcuno; `di_fianco`; `di_lontano` una battuta gridata da lontano |
+| Portato, lanciato | `in_spalla`, `posa_carico`, `via_carichi`; `in_mano`; `lancia_oggetto`, `lancia_punto`, `getta` |
+| Effetti | `lampo` un lampo; `scintille`, `scintille_su`; `esplosione`, `incendio`; `fumo`, `fumo_fine`; `polvere(id)` / `polvere_fine` la polvere ai piedi di qualcosa che cammina; `vapore`; `pezzi_carta`; `colpo` un pugno che arriva; `sparo`, `sparo_di` |
+| Comandi | `al_volo(testo, secs)` un bottone da cliccare in tempo (risultato `al_volo_ok`, nei test `al_volo_prova`); `bottoni(a, b, c)` una scelta del momento (`bottone_scelto`, nei test `bottone_prova`): dichiara queste variabili |
+| Mappa, minigiochi | `apri_mappa(stanza)` / `chiudi_mappa(riserva)` (variabili `mappa_da`, `mappa_x`, `mappa_y`); `linea_rossa("x,y;x,y", secs)` la linea di un viaggio; `minigioco(nome)` avvia `GAME/minigiochi/NOME.gd` (risultato `NOME_esito`, nei test `NOME_prova`) |
+
+L'aspetto di cartelli e bottoni: `colore_didascalia`, `colore_didascalia_bordo`, `colore_bottone`,
+`colore_bottone_bordo`, `colore_barra`, `dimensione_didascalia`, `dimensione_bottoni` (impostali in
+`_init()` del tuo `game.gd`), e il font `GAME/gui/font.ttf`. Un `game.gd` che ridefinisce `_ready`
+o `_process` chiama `super()` / `super(delta)`.
 
 **Il motore da GDScript.** L'autoload `Adv` offre gli stessi comandi degli script:
 

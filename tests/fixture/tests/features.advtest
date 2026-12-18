@@ -153,6 +153,19 @@ expect not shown(banner)
 # speech at a fixed screen position (AGS SayAt)
 run max@100,50: Up here!
 
+# the scene toolkit (core/adv_toolkit.gd) answers the calls game.gd lacks; fast mode gives the tests' results
+run call bottoni("Si", "No")
+expect bottone_scelto == 2
+run call al_volo("Salta!", 2.0)
+expect al_volo_ok
+set al_volo_prova = false
+run call al_volo("Salta!", 2.0)
+expect not al_volo_ok
+expect al_volo_prova
+run call scivola("max", 300, 600, 1.0)
+run call buio(true)
+run call buio(false)
+
 # moving the controlled character to another room is a room change (AGS ChangeRoom)
 run place max in b at 200, 600
 expect room() == "b"
