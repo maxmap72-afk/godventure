@@ -1731,30 +1731,31 @@ func polvere(id: String, alto: float = 40.0, quanta: float = 1.0) -> void:
 		return
 	var p := CPUParticles2D.new()
 	p.name = "Polvere"
-	p.z_index = 1   # over the legs
+	p.show_behind_parent = false   # over its legs, and with it behind what stands in front of it
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
 	p.emission_points = piedi
-	p.amount = clampi(int(piedi.size() * 0.35 * quanta), 12, 600)
-	p.lifetime = 1.6
-	p.direction = Vector2(-0.35, -1)
-	p.spread = 35.0
-	p.initial_velocity_min = alto * 0.35
-	p.initial_velocity_max = alto * 0.9
-	p.damping_min = alto * 0.2
-	p.damping_max = alto * 0.45
-	p.gravity = Vector2(-6, 4)
-	p.scale_amount_min = 2.0
-	p.scale_amount_max = 4.0
-	var c := Curve.new()
+	p.amount = clampi(int(piedi.size() * 2.0 * quanta), 24, 2000)
+	p.lifetime = 1.4
+	p.randomness = 0.5
+	p.direction = Vector2(-0.6, -1)
+	p.spread = 50.0
+	p.initial_velocity_min = alto * 0.6
+	p.initial_velocity_max = alto * 1.4
+	p.damping_min = alto * 0.6
+	p.damping_max = alto * 1.0
+	p.gravity = Vector2(-4, 2)
+	p.scale_amount_min = 5.0
+	p.scale_amount_max = 11.0
+	var c := Curve.new()   # each speck swells as it rises and thins out
+	c.min_value = 0.0
 	c.max_value = 3.0
-	c.add_point(Vector2(0.0, 0.7))
-	c.add_point(Vector2(1.0, 2.2))
+	c.add_point(Vector2(0.0, 0.9))
+	c.add_point(Vector2(1.0, 2.4))
 	p.scale_amount_curve = c
-	var g := Gradient.new()
-	g.set_color(0, Color(0.84, 0.72, 0.53, 0.0))
-	g.set_color(1, Color(0.74, 0.62, 0.45, 0.0))
-	g.add_point(0.12, Color(0.86, 0.74, 0.55, 0.75))
-	g.add_point(0.55, Color(0.80, 0.68, 0.50, 0.45))
+	var g := Gradient.new()   # in, thick, thinning out (offsets and colours set together, in order)
+	g.offsets = PackedFloat32Array([0.0, 0.1, 0.5, 1.0])
+	g.colors = PackedColorArray([Color(0.92, 0.84, 0.68, 0.0), Color(0.93, 0.86, 0.71, 0.75),
+		Color(0.88, 0.79, 0.63, 0.45), Color(0.84, 0.74, 0.58, 0.0)])
 	p.color_ramp = g
 	n.add_child(p)
 	p.emitting = true
