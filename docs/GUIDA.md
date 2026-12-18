@@ -137,7 +137,9 @@ Figli tipici:
   si vede solo un cerchio di luce attorno al personaggio in `lit_by` (vuoto = il giocatore, `-` =
   nessuno, buio totale) e attorno ai Marker2D figli (luci fisse, raggio nel metadato `radius`).
   Le parti già illuminate restano visibili in penombra, così la mappa si scopre esplorando; quello
-  che è stato visto resta nel salvataggio.
+  che è stato visto resta nel salvataggio. Con un'immagine `cover` (grande come la stanza) il buio
+  mostra quell'immagine invece del nero: i tetti sopra un labirinto di vicoli visto dall'alto, che si
+  aprono solo intorno a chi ci cammina sotto.
 - **Sentieri (mappe)** – nodi `AdvWalkPath` (Line2D): per le stanze-mappa viste dall'alto,
   alla Monkey Island. Se la stanza ne ha almeno uno, i personaggi camminano solo lungo le linee
   (unite dove si incrociano o dove un vertice tocca un'altra linea) e le aree di camminata sono

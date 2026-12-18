@@ -90,7 +90,7 @@ property of a node, then exported properties. Useful node types:
   exit doesn't fire). `AdvRoom.walk_speed_scale` speeds up tiny map figures.
 - `AdvDarkness` (ColorRect, direct child of the room) – dungeon darkness: a circle of light around
   `lit_by` (a character id, "" = the player, "-" = nobody) and around child Marker2D lights
-  (`metadata/radius`); explored parts stay dimly visible (fog of war, kept in the save).
+  (`metadata/radius`); explored parts stay dimly visible (fog of war, kept in the save); `cover` (a Texture2D the room's size) is shown in the dark instead of black.
 - `AdvCharacter` (Area2D) for NPCs fixed in one room; engine-managed characters are declared
   in characters.adv with `room = ...` and `at = MARKER` instead.
 After editing scenes restart the play session (`adventure_play` with `restart: true`).

@@ -9,6 +9,9 @@ extends ColorRect
 ## Put it straight under the room; it covers the whole room. `lit_by` = the character holding
 ## the light ("" = the player, "-" = nobody: total darkness, even over the explored parts). Fixed lights: child Marker2D
 ## nodes, their radius in the metadata "radius" (default [member light_radius]).
+##
+## With a [member cover] picture (the room's size) the dark is that picture instead of black: the
+## roofs over a maze of alleys seen from above, opening only around the one who walks under them.
 
 ## Character carrying the light: "" = the player, "-" = nobody.
 @export var lit_by := ""
@@ -20,6 +23,9 @@ extends ColorRect
 @export_range(0.0, 1.0) var explored_darkness := 0.55
 ## Size in pixels of a cell of the explored-areas grid.
 @export var cell := 10
+## What the dark shows instead of black (stretched over the whole room): e.g. the roofs that hide
+## the alleys. Null: black.
+@export var cover: Texture2D
 
 const SHADER := """
 shader_type canvas_item;
@@ -29,6 +35,8 @@ uniform vec3 lights[8];
 uniform int light_count;
 uniform float darkness;
 uniform float explored_darkness;
+uniform sampler2D cover_tex : filter_nearest;
+uniform bool has_cover;
 varying vec2 world;
 void vertex() { world = VERTEX; }
 void fragment() {
@@ -40,7 +48,8 @@ void fragment() {
 	}
 	float ex = texture(explored, world / room_size).r;
 	float a = darkness * min(1.0 - lit, mix(1.0, explored_darkness / darkness, ex));
-	COLOR = vec4(0.0, 0.0, 0.0, a);
+	vec3 tinta = has_cover ? texture(cover_tex, world / room_size).rgb : vec3(0.0);
+	COLOR = vec4(tinta, a);
 }
 """
 
@@ -70,6 +79,9 @@ func _ready() -> void:
 	mat.shader.code = SHADER
 	mat.set_shader_parameter("explored", _tex)
 	mat.set_shader_parameter("room_size", sz)
+	mat.set_shader_parameter("has_cover", cover != null)
+	if cover:
+		mat.set_shader_parameter("cover_tex", cover)
 	material = mat
 
 

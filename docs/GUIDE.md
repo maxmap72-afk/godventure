@@ -141,7 +141,9 @@ Typical children:
   in darkness: only a circle of light is visible around the character in `lit_by` (empty = the
   player, `-` = nobody, total darkness) and around its child Marker2D nodes (fixed lights,
   radius in the `radius` metadata). The parts already lit stay dimly visible, so the map is
-  revealed by exploring; what has been seen is kept in the save.
+  revealed by exploring; what has been seen is kept in the save. With a `cover` picture (the
+  room's size) the dark shows that picture instead of black: the roofs over a maze of alleys seen
+  from above, opening only around whoever walks under them.
 - **Trails (maps)** – `AdvWalkPath` nodes (Line2D): for map rooms seen from above, Monkey
   Island style. If the room has at least one, characters walk only along the lines (joined
   where they cross or where a vertex touches another line) and the walk areas are ignored. A
