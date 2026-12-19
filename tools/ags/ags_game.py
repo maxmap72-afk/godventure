@@ -442,7 +442,9 @@ def import_game(args):
     music = [a["script_name"] for a in g.audio if a["type"].lower() == "music"]
     # "player" only for the AGS keyword: control can move to other characters (SetAsPlayer)
     tr = S.Translator("player", overlays=[x["name"] for x in overlays], engine_guis=engine_guis, music=music)
+    tr.views = {v["name"].upper(): S.snake(v["name"]) for v in g.views.values() if v["name"]}
     tr.char_views = {ch["script_name"]: S.snake(g.views[ch["view"]]["name"]) for ch in g.characters if ch["view"] in g.views}
+    tr.player_script = g.player["script_name"] if g.player else ""
 
     # characters
     scripts = [open(p, encoding="utf-8", errors="replace").read() for p in glob.glob(os.path.join(src, "*.asc"))]

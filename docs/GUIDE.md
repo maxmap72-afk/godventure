@@ -261,6 +261,10 @@ If a variant is missing, the engine falls back to the closest one (`walk_left` â
 (the others stay the normal ones); `outfit ray none` brings him back, `outfit suit` applies to
 the player. The outfit stays across rooms and is saved with the game (it's AGS's `ChangeView`).
 
+**Following someone.** `follow peter ray` makes Peter walk after Ray when he gets away, and
+arrive with him when Ray changes room; `follow peter ray 80` keeps him about 80 pixels away,
+`follow peter none` stops him. This is saved with the game too (it's AGS's `FollowCharacter`).
+
 **Two kinds of NPC.** A character *declared* in `characters.adv` is managed by the engine:
 it can change room (`place beppe in lighthouse at stairs`), its position is saved and it can
 become the player character (`control beppe`, Maniac Mansion style). An `AdvCharacter`
@@ -805,7 +809,7 @@ walk-behinds become sprites cut out of the background and sorted at their *basel
 edges with an event become the regions `edge_left`, `edge_right`... The code is translated
 into AdvScript: `Say`, `SayAt` (`john@476,172: text`), `Walk` (also relative, and
 `eAnywhere`), inventory, `ChangeRoom`, `SetAsPlayer`, dialogs, cutscenes, `Wait`,
-`LockView`, `ChangeView` (`outfit`), room variables (`var roomN_name`), `PlayVideo`, music and sounds, GUIs shown/hidden, the 9-verb *Verbs* module
+`LockView`, `ChangeView` (`outfit`), `FollowCharacter` (`follow`), room variables (`var roomN_name`), `PlayVideo`, music and sounds, GUIs shown/hidden, the 9-verb *Verbs* module
 (`AnyClick`, `UsedAction`, `MovePlayer`, `AnyClickWalkLookPick`; `Mode8` handlers too), `ActiveInventory`, `Game.DoOnceOnly`... Whatever it
 can't translate stays in the file as `# TODO AGS:` with the original code; the original
 script is copied into `rooms/<id>/ags/`. The check (lint) then lists the references that

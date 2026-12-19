@@ -256,6 +256,11 @@ specchiata → `walk_down` → `walk` → `idle`). Per l'animazione di raccolta 
 quelle normali); `outfit ray none` lo riporta com'era, `outfit tuta` vale per il protagonista.
 Il costume resta anche cambiando stanza ed è salvato con la partita (è il `ChangeView` di AGS).
 
+**Seguire qualcuno.** `follow peter ray` fa camminare Peter dietro a Ray quando si allontana,
+e lo fa arrivare insieme a lui quando Ray cambia stanza; `follow peter ray 80` lo tiene a circa
+80 pixel, `follow peter none` lo ferma. Anche questo è salvato con la partita (è il
+`FollowCharacter` di AGS).
+
 **Due tipi di PNG.** Un personaggio *dichiarato* in `characters.adv` è gestito dal motore:
 può cambiare stanza (`place beppe in faro at scala`), la sua posizione viene salvata e può
 diventare il protagonista (`control beppe`, stile Maniac Mansion). Un `AdvCharacter` messo
@@ -801,7 +806,7 @@ walk-behind diventano sprite ritagliati dallo sfondo e ordinati alla loro *basel
 bordi della stanza con un evento diventano regioni `edge_left`, `edge_right`... Il codice
 viene tradotto in AdvScript: `Say`, `SayAt` (`john@476,172: testo`), `Walk` (anche relativo
 e `eAnywhere`), inventario, `ChangeRoom`, `SetAsPlayer`, dialoghi, cutscene, `Wait`,
-`LockView`, `ChangeView` (`outfit`), le variabili delle stanze (`var roomN_nome`), `PlayVideo`, musica e suoni, GUI mostrate/nascoste, il modulo *Verbs* a 9 verbi
+`LockView`, `ChangeView` (`outfit`), `FollowCharacter` (`follow`), le variabili delle stanze (`var roomN_nome`), `PlayVideo`, musica e suoni, GUI mostrate/nascoste, il modulo *Verbs* a 9 verbi
 (`AnyClick`, `UsedAction`, `MovePlayer`, `AnyClickWalkLookPick`; anche i gestori `Mode8`), `ActiveInventory`, `Game.DoOnceOnly`... Ciò che
 non sa tradurre resta nel file come `# TODO AGS:` con il codice originale; lo script
 originale viene copiato in `rooms/<id>/ags/`. Il controllo (lint) elenca poi i riferimenti

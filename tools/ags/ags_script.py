@@ -371,7 +371,9 @@ class Translator:
         self.used_fns = set()                # AdvScript names of the script functions called
         self.in_dialog = False               # translating code inside an AGS dialog script
         self.local_vars = {}                 # room script variables: AGS name -> AdvScript name
-        self.char_views = {}                 # character script name -> its normal view (snake case)
+        self.char_views = {}                 # character script name -> its normal view (exported name)
+        self.views = {}                      # VIEW NAME (upper case) -> exported name
+        self.player_script = ""              # script name of the starting player character
         self.todo = 0
         self.translated = 0
         self.used_items = set()
@@ -447,6 +449,13 @@ class Translator:
             raise Untranslatable(d)
         raise Untranslatable(k)
 
+    def view_name(self, token):
+        """VIEW script name as written in the script (RAYCIV) -> the view's name as exported (ray_civ)."""
+        return self.views.get(token.upper(), snake(token))
+
+    def normal_view(self, obj):
+        return self.char_views.get(self.player_script if obj == "player" else obj)
+
     @staticmethod
     def _paren(x):
         return "(%s)" % x if " " in x and not (x.startswith("(") and x.endswith(")")) else x
@@ -510,6 +519,13 @@ class Translator:
         if k == "decl":
             if s["val"] is None:
                 return []
+            v = s["val"]
+            if v["k"] == "call" and dotted(v["fn"]) == "Verbs.MovePlayer" and len(v["args"]) == 2:
+                try:
+                    walk = ind + "walk to %s, %s" % (self.expr(v["args"][0]), self.expr(v["args"][1]))
+                except Untranslatable:
+                    return self.todo_lines(s["src"], ind)
+                return [walk, ind + "set %s = true" % self.local_vars.get(s["name"], snake(s["name"]))]
             try:
                 return [ind + "set %s = %s" % (self.local_vars.get(s["name"], snake(s["name"])), self.expr(s["val"]))]
             except Untranslatable:
@@ -661,14 +677,30 @@ class Translator:
                 return [ind + "goto %s%s" % (r, pos)]
             return [ind + "place %s in %s%s" % (char_id(obj), r, pos)]
         if method == "LockView" and args:
-            return [ind + "anim %s %s loop" % (char_id(obj), snake(dotted(args[0]) or "view"))]
+            view = self.view_name(dotted(args[0]) or "") or "view"
+            if view == self.normal_view(obj):
+                # locking the normal view: back to the normal animations
+                return [ind + "anim %s idle" % char_id(obj)]
+            if view in ("idle", "walk", "talk", "stop"):
+                view = "view_" + view  # renamed like this by the character export
+            return [ind + "anim %s %s loop" % (char_id(obj), view)]
+        if name == "Game.StopAudio":
+            return [ind + "music stop"]
         if method == "ChangeView" and args:
-            view = snake(dotted(args[0]) or "")
+            view = self.view_name(dotted(args[0]) or "")
             if not view:
                 raise Untranslatable(name)
             who = char_id(obj) if obj not in ("player", self.player) else "player"
-            normal = self.char_views.get(obj) if obj not in ("player",) else None
-            return [ind + "outfit %s %s" % (who, "none" if view == normal else view)]
+            return [ind + "outfit %s %s" % (who, "none" if view == self.normal_view(obj) else view)]
+        if method == "FollowCharacter" and args:
+            who = char_id(obj) if obj not in ("player", self.player) else "player"
+            lead = dotted(args[0]) or ""
+            if lead == "null":
+                return [ind + "follow %s none" % who]
+            if args[0]["k"] != "id":
+                raise Untranslatable(name)
+            dist = self.expr(args[1]) if len(args) > 1 and args[1]["k"] == "num" else ""
+            return [ind + ("follow %s %s %s" % (who, char_id(lead), dist)).rstrip()]
         if method == "UnlockView":
             return [ind + "anim %s idle" % char_id(obj)]
         if method == "SetAsPlayer":

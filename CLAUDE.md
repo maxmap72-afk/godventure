@@ -114,6 +114,7 @@ on walk_onto REGION: / on walk_off REGION:   (AdvRegion nodes, like AGS regions)
 john@476,172: text   (speech at a fixed screen position, like AGS SayAt)
 place char at target / place char in room [at entry] [anywhere] / control char / camera follow|to|shake
 outfit [char] NAME|none   (NAME_walk_*/NAME_idle_*/NAME_talk_* animations, saved; AGS ChangeView)
+follow char LEADER [DIST] / follow char none   (walks after the leader, changes room with the player; AGS FollowCharacter)
 dialog name / option on|off dialog.opt / end / back / stop / call fn(args) / end_game
 cutscene: / bg: / random: / cycle: / sequence: / once: / do: / while cond:
 sound name / music name|stop / fade out|in [secs] / print text

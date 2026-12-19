@@ -283,6 +283,7 @@ func _create_gui() -> void:
 func _process(delta: float) -> void:
 	if room and not game_over and not get_tree().paused:
 		state.playtime += delta
+		_update_followers(delta)
 		if mode == Mode.IDLE:  # like AGS, region events wait for blocking scripts to end
 			_check_regions()
 	if camera == null:
@@ -395,6 +396,7 @@ func _enter_room(room_id: String, at: String, how: String, pos: Variant = null) 
 			if e.face != "":
 				pc.face_dir(e.face)
 		c.room = room_id
+	_bring_followers(from)
 	_setup_camera()
 	_regions_inside = _regions_at_player()
 	log_line("[room] %s" % room_id)
@@ -696,7 +698,6 @@ func place(who: String, room_id: String, loc: Variant, anywhere: bool = false) -
 			node.queue_free()
 
 
-## Switches the character controlled by the player (Maniac Mansion style).
 ## Dresses a character in an outfit: its walk/idle/talk animations become NAME_walk_*,
 ## NAME_idle_*, NAME_talk_* where the scene has them (like AGS ChangeView). "" or "none" = normal.
 func set_outfit(who: String, outfit: String) -> void:
@@ -712,6 +713,65 @@ func set_outfit(who: String, outfit: String) -> void:
 		node.outfit = outfit
 
 
+## Makes [param who] follow [param leader] around, also into other rooms (AGS FollowCharacter):
+## it walks back next to the leader when it gets farther than [param dist] pixels (0 = default).
+## leader "" or "none" stops following.
+func set_follow(who: String, leader: String, dist: int = 0) -> void:
+	var id := resolve_char(who)
+	if leader in ["", "none"]:
+		state.follows.erase(id)
+		return
+	state.follows[id] = {"leader": resolve_char(leader), "dist": dist}
+
+
+const FOLLOW_GAP := 60.0
+
+var _follow_t := 0.0
+
+
+func _update_followers(delta: float) -> void:
+	_follow_t -= delta
+	if _follow_t > 0.0 or _in_transition or state.follows.is_empty():
+		return
+	_follow_t = 0.3
+	for id in state.follows:
+		var f: Dictionary = state.follows[id]
+		var node := get_character(id)
+		var lead := get_character(str(f.get("leader", "")))
+		if node == null or lead == null or node.is_walking:
+			continue
+		var gap: float = maxf(float(f.get("dist", 0)), FOLLOW_GAP)
+		var lp := lead.room_position()
+		var p := node.room_position()
+		if p.distance_to(lp) > gap * 1.8:
+			node.move_to(lp + Vector2(gap if p.x > lp.x else -gap, 0))
+
+
+## Followers of the player who were in the room just left arrive with the player.
+func _bring_followers(from: String) -> void:
+	if player == null or from == "" or from == state.room:
+		return
+	var k := 0
+	for id in state.follows:
+		var f: Dictionary = state.follows[id]
+		if str(f.get("leader", "")) != state.player or not state.chars.has(id):
+			continue
+		var c: Dictionary = state.chars[id]
+		if c.get("room", "") != from:
+			continue
+		var node := get_character(id)
+		if node == null:
+			node = create_character(id)
+			room.add_child(node)
+		k += 1
+		var gap: float = maxf(float(f.get("dist", 0)), FOLLOW_GAP)
+		node.teleport(player.room_position() + Vector2(-gap * k if k % 2 == 1 else gap * k, 0))
+		node.face_dir(player.direction)
+		c.room = state.room
+		c.at = ""
+		c.pos = node.room_position()
+
+
 func _apply_outfits() -> void:
 	if room == null:
 		return
@@ -720,6 +780,7 @@ func _apply_outfits() -> void:
 			h.outfit = str(state.outfits.get(h.get_id(), ""))
 
 
+## Switches the character controlled by the player (Maniac Mansion style).
 func set_player(id: String) -> void:
 	if not state.chars.has(id):
 		if get_character(id) == null:

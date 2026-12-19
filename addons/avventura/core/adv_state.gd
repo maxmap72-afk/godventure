@@ -27,6 +27,8 @@ var counters: Dictionary = {}
 var custom: Dictionary = {}
 ## Character outfits ({character: NAME}, set by `outfit`): NAME_walk_*, NAME_idle_*... animations.
 var outfits: Dictionary = {}
+## Followers ({character: {"leader": id, "dist": pixels}}, set by `follow`, like AGS FollowCharacter).
+var follows: Dictionary = {}
 ## Seconds played.
 var playtime := 0.0
 
@@ -85,6 +87,7 @@ func to_dict() -> Dictionary:
 		"counters": counters.duplicate(),
 		"custom": custom.duplicate(true),
 		"outfits": outfits.duplicate(),
+		"follows": follows.duplicate(true),
 		"playtime": playtime,
 	}
 
@@ -101,6 +104,7 @@ func from_dict(d: Dictionary) -> void:
 	counters = d.get("counters", {})
 	custom = d.get("custom", {})
 	outfits = d.get("outfits", {})
+	follows = d.get("follows", {})
 	playtime = float(d.get("playtime", 0.0))
 	chars = {}
 	var ch: Dictionary = d.get("chars", {})

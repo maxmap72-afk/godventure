@@ -235,8 +235,11 @@ func _stmt(st: Dictionary, scope: String, path: String, locals: Dictionary, in_d
 		"control":
 			_char(st.name, scope, path, line)
 		"outfit":
-			if st.who != "player":
-				_char(st.who, scope, path, line)
+			_char(st.who, scope, path, line)
+		"follow":
+			_char(st.who, scope, path, line)
+			if st.leader != "none":
+				_char(st.leader, scope, path, line)
 		"dialog":
 			if not reg.dialogs.has(st.name):
 				_add(path, line, "error", "unknown dialog '%s'%s" % [st.name, _hint(st.name, reg.dialogs.keys())])

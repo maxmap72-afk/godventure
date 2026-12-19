@@ -172,6 +172,8 @@ func exec(st: Dictionary, ctx: Ctx) -> int:
 			await adv.set_player(st.name)
 		"outfit":
 			adv.set_outfit(st.who, st.name)
+		"follow":
+			adv.set_follow(st.who, st.leader, st.dist)
 		"dialog":
 			return await run_dialog(st.name, ctx)
 		"end":

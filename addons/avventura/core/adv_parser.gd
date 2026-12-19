@@ -11,7 +11,7 @@ extends RefCounted
 const STATEMENTS := ["if", "elif", "else", "while", "set", "walk", "face", "anim", "wait",
 	"inventory", "pickup", "show", "hide", "enable", "disable", "state", "goto", "place",
 	"control", "dialog", "end", "back", "stop", "option", "call", "cutscene", "bg", "random",
-	"cycle", "sequence", "once", "do", "sound", "music", "camera", "fade", "print", "end_game", "video", "outfit",
+	"cycle", "sequence", "once", "do", "sound", "music", "camera", "fade", "print", "end_game", "video", "outfit", "follow",
 	"on", "function", "var", "item", "character"]
 
 ## Statements that take an indented block after a colon.
@@ -420,6 +420,13 @@ func _parse_stmt(node: Dictionary) -> Variant:
 			else:
 				return _bad(line, "write 'walk to TARGET', 'walk CHARACTER to TARGET' or 'walk CHARACTER by DX, DY' (optionally nowait / anywhere)")
 			return st if st.loc != null else null
+		"follow":
+			if w.size() in [2, 3] and (w.size() == 2 or w[2].is_valid_int()):
+				st.who = w[0]
+				st.leader = w[1]
+				st.dist = int(w[2]) if w.size() == 3 else 0
+				return st
+			return _bad(line, "write 'follow CHARACTER LEADER [DISTANCE]' or 'follow CHARACTER none'")
 		"outfit":
 			if w.size() == 1:
 				st.who = "player"

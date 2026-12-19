@@ -140,6 +140,14 @@ func test_outfit() -> void:
 	var back := AdvState.new()
 	back.from_dict(JSON.parse_string(JSON.stringify(st.to_dict())))
 	check(back.outfits.get("ray", "") == "tuta", "outfits are saved")
+	var f := AdvParser.parse("on enter:\n    follow peter ray 60\n    follow egon ray\n    follow peter none\n    follow a\n", "res://t.adv")
+	check(f.errors.size() == 1, "follow parses (one bad line): %s" % str(f.errors))
+	var fb: Array = f.handlers[0].body
+	check(fb[0].k == "follow" and fb[0].who == "peter" and fb[0].leader == "ray" and fb[0].dist == 60, "follow with distance")
+	check(fb[1].dist == 0 and fb[2].leader == "none", "follow default distance, follow none")
+	st.follows = {"peter": {"leader": "ray", "dist": 60}}
+	back.from_dict(JSON.parse_string(JSON.stringify(st.to_dict())))
+	check(str(back.follows.get("peter", {}).get("leader", "")) == "ray", "followers are saved")
 
 
 func test_parser_fade() -> void:
