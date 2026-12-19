@@ -474,6 +474,9 @@ def import_game(args):
     for a in g.audio:
         name = S.snake(a["script_name"][1:] if a["script_name"][1:2].isupper() else a["script_name"])
         cands = [os.path.join(src, "AudioCache", a["cache"])] if a["cache"] else []
+        if a["index"] >= 0:
+            # AGS 3.5+ no longer writes CacheFileName: the cache file is named after the index
+            cands += sorted(glob.glob(os.path.join(src, "AudioCache", "au%06X.*" % a["index"])))
         base = re.split(r"[\\/]", a["source"])[-1] if a["source"] else ""
         if base:
             cands += [os.path.join(src, base), os.path.join(src, "AudioCache", base), os.path.join(src, "audio", base)]

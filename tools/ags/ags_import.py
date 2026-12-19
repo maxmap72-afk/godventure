@@ -264,10 +264,14 @@ def import_room(args, sprites=None, tr=None, start=None, quiet=False):
             f = funcs.pop(fn, None)
             if f:
                 adv_lines += S._emit("on walk_onto edge_%s:" % edge, f["body"], tr)
+        # AGS room functions are local to the room, AdvScript functions are global:
+        # prefix them with the room id so rooms can reuse the same names
+        tr.local_fns = {n: "%s_%s" % (rid, S.snake(n)) for n in funcs}
         handlers, other = S.translate_handlers(funcs, tr, hot_names)
         adv_lines += handlers
         for name in other:
             adv_lines += S.translate_function(name, funcs[name], tr)
+        tr.local_fns = {}
         for g in prog["globals"]:
             adv_lines.append("# TODO AGS (global): " + " ".join(g.split()))
         report.append("script: %d statements translated, %d left as TODO" % (tr.translated - t0, tr.todo - d0))

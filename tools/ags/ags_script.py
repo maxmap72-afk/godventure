@@ -367,6 +367,7 @@ class Translator:
         self.engine_guis = set(engine_guis)  # GUI script names replaced by the engine's interface
         self.music = set(music)              # audio clips of type Music
         self.excluded = set()                # script functions that are not imported
+        self.local_fns = {}                  # room script functions: AGS name -> AdvScript name
         self.todo = 0
         self.translated = 0
         self.used_items = set()
@@ -643,7 +644,7 @@ class Translator:
         if obj == "" and re.match(r"^[a-z]\w*$", name) and all(a["k"] in ("num", "str", "id") for a in args):
             # call of a script function defined in the game
             arg = "(%s)" % ", ".join(self.expr(a) for a in args) if args else ""
-            return [ind + "call %s%s" % (snake(name), arg)]
+            return [ind + "call %s%s" % (self.local_fns.get(name, snake(name)), arg)]
         raise Untranslatable(name)
 
 
@@ -912,7 +913,7 @@ def _emit(head, body, tr):
 def translate_function(name, f, tr):
     """A non-event function becomes an AdvScript `function`."""
     params = ", ".join(snake(p) for p in f["params"])
-    head = "function %s%s:" % (snake(name), "(%s)" % params if params else "")
+    head = "function %s%s:" % (tr.local_fns.get(name, snake(name)), "(%s)" % params if params else "")
     lines = tr.block(f["body"] or [], "    ")
     if not [l for l in lines if l.strip() and not l.strip().startswith("#")]:
         lines.append("    wait 0")
