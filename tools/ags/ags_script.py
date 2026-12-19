@@ -368,6 +368,8 @@ class Translator:
         self.music = set(music)              # audio clips of type Music
         self.excluded = set()                # script functions that are not imported
         self.local_fns = {}                  # room script functions: AGS name -> AdvScript name
+        self.used_fns = set()                # AdvScript names of the script functions called
+        self.in_dialog = False               # translating code inside an AGS dialog script
         self.todo = 0
         self.translated = 0
         self.used_items = set()
@@ -481,6 +483,12 @@ class Translator:
         if k == "block":
             return self.block(s["body"], ind)
         if k == "return":
+            v = s.get("val")
+            if self.in_dialog and v and v.get("k") == "id":
+                if v["v"] == "RUN_DIALOG_STOP_DIALOG":
+                    return [ind + "end"]
+                if v["v"] == "RUN_DIALOG_GOTO_PREVIOUS":
+                    return [ind + "back"]
             return [ind + "stop"]
         if k == "decl":
             if s["val"] is None:
@@ -644,7 +652,9 @@ class Translator:
         if obj == "" and re.match(r"^[a-z]\w*$", name) and all(a["k"] in ("num", "str", "id") for a in args):
             # call of a script function defined in the game
             arg = "(%s)" % ", ".join(self.expr(a) for a in args) if args else ""
-            return [ind + "call %s%s" % (self.local_fns.get(name, snake(name)), arg)]
+            fn = self.local_fns.get(name, snake(name))
+            self.used_fns.add(fn)
+            return [ind + "call %s%s" % (fn, arg)]
         raise Untranslatable(name)
 
 

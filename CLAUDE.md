@@ -51,7 +51,8 @@ game/game.gd               optional GDScript whose functions AdvScript can `call
 addons/avventura/          the engine (core/, nodes/, gui/, editor/)
 tools/adv.py, tools/adv_mcp.py   CLI and MCP server
 tools/ags/                 AGS 3.x importer: `ags_import.py game AGS_DIR` (whole project), crm.py (rooms),
-                           spr.py (sprites), agf.py (Game.agf), masks.py, ags_script.py (script translator)
+                           spr.py (sprites), agf.py (Game.agf), masks.py, ags_script.py (script translator),
+                           dialogs.py (Game.agf dialogs -> game/dialogs.adv)
 game/overlays/<id>.tscn    full-screen pictures/panels shown with `show ID` (imported AGS GUIs)
 game/gui/ags_gui.json      layout of the AGS-style interface (gui/ags_gui.tscn): icon bar + inventory window
 game/gui/font.ttf          optional game font (pixel fonts stay crisp: no antialiasing)

@@ -800,5 +800,11 @@ e `eAnywhere`), inventario, `ChangeRoom`, `SetAsPlayer`, dialoghi, cutscene, `Wa
 (`AnyClick`, `UsedAction`, `MovePlayer`), `ActiveInventory`, `Game.DoOnceOnly`... Ciò che
 non sa tradurre resta nel file come `# TODO AGS:` con il codice originale; lo script
 originale viene copiato in `rooms/<id>/ags/`. Il controllo (lint) elenca poi i riferimenti
-ancora da sistemare. Non ancora importati: il testo dei dialoghi di `Game.agf`, i font e i
-moduli di script aggiuntivi.
+ancora da sistemare. I dialoghi di `Game.agf` diventano blocchi `dialog` in `game/dialogs.adv`: `@S` è
+`on start`, ogni opzione `@N` diventa `option oN` (`hidden` se nascosta, `silent` se il
+protagonista non la dice), `stop` diventa `end`, `goto-dialog` un sotto-dialogo,
+`goto-previous` `back`, `option-on`/`option-off` `option on|off DIALOGO.oN`; le righe
+rientrate (codice AGS) vengono tradotte come il resto degli script. Dei moduli di script
+aggiuntivi vengono importate solo le funzioni che il gioco chiama (in
+`game/ags_<modulo>.adv`): i moduli dei modelli AGS (interfaccia, opzioni) restano fuori.
+Non ancora importati: i font.

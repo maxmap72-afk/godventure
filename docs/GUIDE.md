@@ -804,5 +804,10 @@ into AdvScript: `Say`, `SayAt` (`john@476,172: text`), `Walk` (also relative, an
 (`AnyClick`, `UsedAction`, `MovePlayer`), `ActiveInventory`, `Game.DoOnceOnly`... Whatever it
 can't translate stays in the file as `# TODO AGS:` with the original code; the original
 script is copied into `rooms/<id>/ags/`. The check (lint) then lists the references that
-still need fixing. Not imported yet: the dialog text from `Game.agf`, fonts and additional
-script modules.
+still need fixing. The dialogs in `Game.agf` become `dialog` blocks in `game/dialogs.adv`: `@S` is
+`on start`, each option `@N` becomes `option oN` (`hidden` when hidden, `silent` when the
+player doesn't say it), `stop` becomes `end`, `goto-dialog` a sub-dialog,
+`goto-previous` `back`, `option-on`/`option-off` `option on|off DIALOG.oN`; indented lines
+(AGS code) are translated like the rest of the scripts. Of the additional script modules
+only the functions the game calls are imported (into `game/ags_<module>.adv`): the AGS
+template modules (interface, options) are left out. Not imported yet: fonts.

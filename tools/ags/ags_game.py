@@ -9,6 +9,7 @@ import shutil
 
 import agf
 import ags_script as S
+import dialogs
 import crm
 import spr
 
@@ -506,10 +507,44 @@ def import_game(args):
     gs = os.path.join(src, "GlobalScript.asc")
     if os.path.exists(gs):
         I.import_script(argparse.Namespace(asc=gs, out=None, game=game_dir, player=player), tr=tr, quiet=True)
-    for m in glob.glob(os.path.join(src, "*.asc")):
+
+    # dialogs
+    dlg_lines, dlg_ids = dialogs.translate_dialogs(g, tr)
+    if dlg_ids:
+        with open(os.path.join(game_dir, "dialogs.adv"), "w") as f:
+            f.write("\n".join(dlg_lines).rstrip() + "\n")
+        print("  dialogs: " + ", ".join(dlg_ids))
+
+    # script modules: only the functions the game calls (template GUI modules are left out)
+    modules = {}
+    for m in sorted(glob.glob(os.path.join(src, "*.asc"))):
         b = os.path.basename(m)
-        if b != "GlobalScript.asc" and not b.startswith("room"):
+        if b != "GlobalScript.asc" and not re.match(r"room\d+\.asc$", b, re.I):
+            try:
+                modules[b] = S.Parser(open(m, encoding="utf-8", errors="replace").read()).program()["functions"]
+            except Exception as e:  # noqa: BLE001 - keep importing the rest
+                notes.append("script module %s could not be parsed (%s)" % (b, e))
+    done = {b: {} for b in modules}  # module -> {function: translated lines}
+    while True:  # translating a function can make it call more module functions
+        new = [(b, n) for b, funcs in modules.items() for n in funcs
+               if S.snake(n) in tr.used_fns and n not in done[b]]
+        if not new:
+            break
+        for b, n in new:
+            done[b][n] = S.translate_function(n, modules[b][n], tr)
+    for b, translated in done.items():
+        names = sorted(translated)
+        if not names:
             notes.append("script module %s not imported (Godot has its own equivalent, or port it by hand)" % b)
+            continue
+        out = [("# Functions of the AGS script module %s used by the game" % b),
+               "# Untranslated code is kept as '# TODO AGS:' comments.", ""]
+        for n in names:
+            out += translated[n]
+        path = os.path.join(game_dir, "ags_%s.adv" % S.snake(b[:-4]))
+        with open(path, "w") as f:
+            f.write("\n".join(out).rstrip() + "\n")
+        print("  module %s: %s -> %s" % (b, ", ".join(names), os.path.basename(path)))
 
     # game.adv
     pid = S.char_id(player)

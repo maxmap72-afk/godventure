@@ -106,7 +106,8 @@ class Game:
         for d in g.iter("Dialog"):
             opts = [{"text": _t(o, "Text"), "show": _t(o, "Show") == "True", "say": _t(o, "Say") == "True"}
                     for o in d.iter("DialogOption")]
-            self.dialogs.append({"name": _t(d, "Name"), "script": _t(d, "Script"), "options": opts,
+            self.dialogs.append({"name": _t(d, "Name"), "id": _i(d, "ID", len(self.dialogs)),
+                                 "script": _t(d, "Script"), "options": opts,
                                  "parser": _t(d, "ShowTextParser") == "True"})
 
         self.globals = [{"name": _t(v, "Name"), "type": _t(v, "Type"), "value": _t(v, "DefaultValue")}
