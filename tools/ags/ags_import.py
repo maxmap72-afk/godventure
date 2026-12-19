@@ -26,7 +26,7 @@ ROOM_EVENTS = ["walk_off_left", "walk_off_right", "walk_off_bottom", "walk_off_t
 HOTSPOT_EVENTS = ["walk_on", "look", "interact", "useinv", "talk", "any", "mouse_over", "pick", "mode8", "mode9"]
 OBJECT_EVENTS = ["look", "interact", "talk", "useinv", "any", "pick", "mode8", "mode9"]
 EVENT_VERBS = {"look": "look", "interact": "use", "talk": "talk", "useinv": "useinv", "any": "any",
-               "pick": "pick", "mode8": "any", "mode9": "any"}
+               "pick": "pick", "mode8": "any", "mode9": "any", "walk_on": "walk_on"}
 
 
 def vec(points):

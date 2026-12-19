@@ -485,7 +485,30 @@ class Translator:
                 continue
             out += self.stmt(s, ind)
             i += 1
-        return out
+        return self._room_change_last(out, ind)
+
+    @staticmethod
+    def _room_change_last(lines, ind):
+        """AGS changes room only when the script ends: what follows player.ChangeRoom in the
+        same block still runs in the old room. In AdvScript `goto` is immediate, so it moves to
+        the end of its block (before a closing end/stop/back)."""
+        groups = []
+        for line in lines:
+            top = line.startswith(ind) and not line[len(ind):].startswith((" ", "\t"))
+            cont = top and line[len(ind):].startswith(("else:", "elif "))
+            if top and not cont or not groups:
+                groups.append([line])
+            else:
+                groups[-1].append(line)
+        at = next((i for i, g in enumerate(groups) if g[0].startswith(ind + "goto ")), -1)
+        if at == -1 or at == len(groups) - 1:
+            return lines
+        rest = groups[:at] + groups[at + 1:]
+        end = len(rest)
+        while end > at and rest[end - 1][0].strip() in ("end", "stop", "back"):
+            end -= 1
+        rest.insert(end, groups[at])
+        return [l for g in rest for l in g]
 
     @staticmethod
     def _body(lines, ind):
@@ -953,6 +976,10 @@ def translate_handlers(funcs, tr, target_names=None, bound=None):
             target = target_names[target]
         if verb in ("walk_onto", "walk_off"):
             hs.add("on %s %s:" % (verb, target), f["body"], tr, 3, name)
+            continue
+        if verb == "walk_on":
+            # AGS "walks onto hotspot": here when the player walks to the hotspot
+            hs.add("on walk %s:" % target, f["body"], tr, 1, name)
             continue
         if verb in ("useinv",):
             parts = split_by_verb(f["body"])

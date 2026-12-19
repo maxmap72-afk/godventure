@@ -1,5 +1,9 @@
 on enter:
     set a_entered = visits(a)
+    if bounce:
+        set bounce = false
+        goto b
+        set bounced = true
 
 on look box:
     cycle:

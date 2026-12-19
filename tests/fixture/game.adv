@@ -7,6 +7,8 @@ start a at default
 var counter = 0
 var log = ""
 var started = false
+var bounce = false
+var bounced = false
 
 on start:
     set started = true

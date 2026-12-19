@@ -128,7 +128,10 @@ Typical children:
   `disable bridge`. The shortest path is computed automatically.
 - **Entry points** – `Marker2D` or `AdvEntry` nodes (the latter also has the direction to
   face). `goto pier at jetty` takes the player character to the marker `jetty`; without
-  `at`, the marker named after the room you come from is used, then `default`.
+  `at`, the marker named after the room you come from is used, then `default`. In other
+  scripts the lines after a `goto` run once the new room has started; a room's own
+  `on setup`/`on enter` instead ends when it takes the player to another room (like AGS,
+  which drops the old room's pending events).
 - **Hotspots and characters** – as direct children of the room they are depth-sorted by
   their Y (whoever is lower down stands in front). For things that are always in the
   foreground use a positive `z_index`.
@@ -161,8 +164,9 @@ Typical children:
 
 - **Regions** – `AdvRegion` nodes (invisible polygons on the floor): when the player
   character enters or leaves one, `on walk_onto ID:` and `on walk_off ID:` run (like the
-  *WalksOnto* events of AGS). They only fire when the game isn't running a script;
-  `enable`/`disable` turn them on and off.
+  *WalksOnto* events of AGS). They only fire when the game isn't running a script: the
+  regions crossed during a script (a cutscene walk) run their events once it ends, in
+  order, like AGS. `enable`/`disable` turn them on and off.
 
 Room events, in the room's script:
 
@@ -817,6 +821,8 @@ still need fixing. The dialogs in `Game.agf` become `dialog` blocks in `game/dia
 `on start`, each option `@N` becomes `option oN` (`hidden` when hidden, `silent` when the
 player doesn't say it), `stop` becomes `end`, `goto-dialog` a sub-dialog,
 `goto-previous` `back`, `option-on`/`option-off` `option on|off DIALOG.oN`; indented lines
-(AGS code) are translated like the rest of the scripts. Of the additional script modules
+(AGS code) are translated like the rest of the scripts. AGS changes room only when the script
+ends, so a `goto` from `player.ChangeRoom` is moved to the end of its block; a hotspot's
+*WalkOn* event ("walks onto hotspot") becomes `on walk HOTSPOT:`. Of the additional script modules
 only the functions the game calls are imported (into `game/ags_<module>.adv`): the AGS
 template modules (interface, options) are left out. Not imported yet: fonts.

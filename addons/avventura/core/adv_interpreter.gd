@@ -88,6 +88,15 @@ func run_source(source: String) -> Dictionary:
 	return {}
 
 
+## A room's own `on setup`/`on enter` script ends when it takes the player to another room
+## (like AGS, where the old room's pending events are dropped on a room change).
+func _left_room(ctx: Ctx) -> bool:
+	if ctx.scope == "" or adv.state.room == ctx.scope:
+		return false
+	return ctx.key == ctx.scope + ":" + AdvRegistry.handler_key("enter", "", "") \
+		or ctx.key == ctx.scope + ":" + AdvRegistry.handler_key("setup", "", "")
+
+
 func exec_block(block: Array, ctx: Ctx) -> int:
 	for st in block:
 		if ctx.gen != adv.generation:
@@ -161,15 +170,21 @@ func exec(st: Dictionary, ctx: Ctx) -> int:
 			adv.set_object_state(st.obj, st.value, st.room)
 		"goto":
 			await adv.change_room(st.room, st.at, st.get("pos"))
+			if _left_room(ctx):
+				return STOP
 		"place":
 			var loc = _loc(st.loc) if st.loc != null else null
 			if adv.resolve_char(st.who) == adv.state.player and st.room != "" and st.room != adv.state.room:
 				# moving the controlled character to another room is a room change (like AGS)
 				await adv.change_room(st.room, loc if loc is String else "", loc if loc is Vector2 else null)
+				if _left_room(ctx):
+					return STOP
 			else:
 				adv.place(st.who, st.room, loc, st.get("anywhere", false))
 		"control":
 			await adv.set_player(st.name)
+			if _left_room(ctx):
+				return STOP
 		"outfit":
 			adv.set_outfit(st.who, st.name)
 		"follow":

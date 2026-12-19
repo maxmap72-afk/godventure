@@ -121,6 +121,7 @@ var _warned: Dictionary = {}
 var _entered := 0
 var _icons: Dictionary = {}
 var _regions_inside: Dictionary = {}
+var _pending_regions: Array = []  # [event, region id] met while a script was running
 var _playing_video := false
 var _footstep_cache := {}
 
@@ -284,8 +285,10 @@ func _process(delta: float) -> void:
 	if room and not game_over and not get_tree().paused:
 		state.playtime += delta
 		_update_followers(delta)
-		if mode == Mode.IDLE:  # like AGS, region events wait for blocking scripts to end
+		if mode == Mode.IDLE:
 			_check_regions()
+		else:  # like AGS, region events met during blocking scripts are queued and run afterwards
+			_track_regions()
 	if camera == null:
 		return
 	if _follow and is_instance_valid(_follow):
@@ -399,6 +402,7 @@ func _enter_room(room_id: String, at: String, how: String, pos: Variant = null) 
 	_bring_followers(from)
 	_setup_camera()
 	_regions_inside = _regions_at_player()
+	_pending_regions.clear()
 	log_line("[room] %s" % room_id)
 	await _room_event("setup")
 	if room == null:
@@ -437,22 +441,42 @@ func _regions_at_player() -> Dictionary:
 func _check_regions() -> void:
 	if room == null or player == null or _in_transition:
 		return
+	_track_regions()
+	if not _pending_regions.is_empty():
+		var ev: Array = _pending_regions.pop_front()
+		_region_event(ev[0], ev[1])
+
+
+## Notes the regions the player entered or left since the last look (run later by _check_regions).
+func _track_regions() -> void:
+	if room == null or player == null or _in_transition:
+		return
 	var now := _regions_at_player()
 	if now == _regions_inside:
 		return
-	var entered := []
-	var left := []
-	for id in now:
-		if not _regions_inside.has(id):
-			entered.append(id)
 	for id in _regions_inside:
 		if not now.has(id):
-			left.append(id)
+			_pending_regions.append(["walk_off", id])
+	for id in now:
+		if not _regions_inside.has(id):
+			_pending_regions.append(["walk_onto", id])
 	_regions_inside = now
-	for id in left:
-		_region_event("walk_off", id)
-	for id in entered:
-		_region_event("walk_onto", id)
+
+
+## Instant moves (fast mode, skipped cutscenes) still cross the regions on their way, as a walk would.
+func _track_regions_along(ch: AdvCharacter, route: PackedVector2Array) -> void:
+	if ch != player or room == null or room.get_regions().is_empty():
+		return
+	var end := ch.room_position()
+	for k in range(1, route.size()):
+		var a := route[k - 1]
+		var b := route[k]
+		var steps := int(a.distance_to(b) / 8.0)
+		for i in range(1, steps + 1):
+			ch.set_room_position(a.lerp(b, float(i) / steps))
+			_track_regions()
+	ch.set_room_position(end)
+	_track_regions()
 
 
 func _region_event(event: String, id: String) -> void:
@@ -804,7 +828,8 @@ func set_player(id: String) -> void:
 
 ## Is the game waiting for the player? (no script, no walk, no transition)
 func is_idle() -> bool:
-	return mode == Mode.IDLE and not _approaching and not _in_transition and (player == null or not player.is_walking)
+	return mode == Mode.IDLE and not _approaching and not _in_transition and _pending_regions.is_empty() \
+		and (player == null or not player.is_walking)
 
 
 ## Can the player click on things now? (walking can be interrupted by a new click)
@@ -889,7 +914,9 @@ func walk_player(to: Vector2) -> void:
 	_interaction += 1
 	_approaching = false
 	if fast:
-		_jump(player, to)
+		var route := room.find_path(player.room_position(), to)
+		if _jump(player, to):
+			_track_regions_along(player, route)
 	else:
 		player.move_to(to)
 
@@ -1014,11 +1041,17 @@ func walk(who: String, target: Variant, wait_arrival: bool = true, anywhere: boo
 	if pos == null:
 		return
 	if fast or skipping:
+		var from := ch.room_position()
+		var route := PackedVector2Array([from, pos])
 		if anywhere:
 			ch.stop()
 			ch.set_room_position(pos)
+		elif ch == player and room:
+			route = room.find_path(from, pos)
+			_jump(ch, pos)
 		else:
 			_jump(ch, pos)
+		_track_regions_along(ch, route)
 		return
 	if wait_arrival:
 		await ch.move_to(pos, anywhere)

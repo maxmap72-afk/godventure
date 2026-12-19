@@ -125,7 +125,10 @@ Figli tipici:
   `disable ponte`. Il percorso più breve viene calcolato automaticamente.
 - **Punti d'ingresso** – nodi `Marker2D` o `AdvEntry` (che ha anche la direzione in cui
   guardare). `goto molo at pontile` porta il protagonista al marker `pontile`; senza `at`
-  si usa il marker chiamato come la stanza da cui si arriva, poi `default`.
+  si usa il marker chiamato come la stanza da cui si arriva, poi `default`. Negli altri
+  script le righe dopo un `goto` vengono eseguite quando la nuova stanza è partita; gli
+  `on setup`/`on enter` della stanza stessa invece finiscono quando portano il protagonista
+  in un'altra stanza (come AGS, che scarta gli eventi rimasti della stanza vecchia).
 - **Hotspot e personaggi** – come figli diretti della stanza vengono ordinati in profondità
   secondo la loro Y (chi è più in basso sta davanti). Per elementi sempre in primo piano
   usa uno `z_index` positivo.
@@ -157,8 +160,9 @@ Figli tipici:
 
 - **Regioni** – nodi `AdvRegion` (poligoni invisibili sul pavimento): quando il protagonista
   ci entra o ne esce partono `on walk_onto ID:` e `on walk_off ID:` (come i *WalksOnto* di
-  AGS). Si attivano solo quando il gioco non sta eseguendo uno script; `enable`/`disable`
-  le accendono e spengono.
+  AGS). Si attivano solo quando il gioco non sta eseguendo uno script: le regioni
+  attraversate durante uno script (una camminata in una cutscene) eseguono i loro eventi
+  quando finisce, in ordine, come in AGS. `enable`/`disable` le accendono e spengono.
 
 Eventi della stanza, nello script della stanza:
 
@@ -814,7 +818,10 @@ ancora da sistemare. I dialoghi di `Game.agf` diventano blocchi `dialog` in `gam
 `on start`, ogni opzione `@N` diventa `option oN` (`hidden` se nascosta, `silent` se il
 protagonista non la dice), `stop` diventa `end`, `goto-dialog` un sotto-dialogo,
 `goto-previous` `back`, `option-on`/`option-off` `option on|off DIALOGO.oN`; le righe
-rientrate (codice AGS) vengono tradotte come il resto degli script. Dei moduli di script
+rientrate (codice AGS) vengono tradotte come il resto degli script. AGS cambia stanza solo
+alla fine dello script, quindi un `goto` che viene da `player.ChangeRoom` è spostato in fondo
+al suo blocco; l'evento *WalkOn* di un hotspot ("cammina sull'hotspot") diventa
+`on walk HOTSPOT:`. Dei moduli di script
 aggiuntivi vengono importate solo le funzioni che il gioco chiama (in
 `game/ags_<modulo>.adv`): i moduli dei modelli AGS (interfaccia, opzioni) restano fuori.
 Non ancora importati: i font.
