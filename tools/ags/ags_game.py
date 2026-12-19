@@ -148,7 +148,7 @@ def _color(hexstr, alpha=1.0):
 
 # --- characters --------------------------------------------------------------------------------
 
-def character_scene(game, ch, sf, out_dir, res_dir, view_names):
+def character_scene(game, ch, sf, out_dir, res_dir, view_names, outfit_views=()):
     """game/characters/<id>/<id>.tscn with an AnimatedSprite2D built from the AGS views.
     Frames are padded to a common size so they stay anchored at the feet like in AGS."""
     cid = S.char_id(ch["script_name"])
@@ -168,6 +168,19 @@ def character_scene(game, ch, sf, out_dir, res_dir, view_names):
             if loop:
                 anims.append(("talk_" + agf.LOOP_DIRS[i], [(f["image"], f["flipped"], f["delay"]) for f in loop],
                               40.0 / (ch["speech_delay"] + 1), True))
+    # outfits (ChangeView): NAME_idle_<direction> and NAME_walk_<direction>, like the normal view
+    for vid in sorted(outfit_views):
+        if vid == ch["view"] or vid not in game.views:
+            continue
+        v = game.views[vid]
+        name = S.snake(v["name"]) or "view%d" % vid
+        for i, loop in enumerate(v["loops"][:4]):
+            if not loop:
+                continue
+            d = agf.LOOP_DIRS[i]
+            frames = [(f["image"], f["flipped"], f["delay"]) for f in loop]
+            anims.append(("%s_idle_%s" % (name, d), frames[:1], 5.0, True))
+            anims.append(("%s_walk_%s" % (name, d), frames[1:] or frames[:1], 40.0 / (ch["anim_delay"] + 1), True))
     # other views (LockView/Animate): NAME_<direction>
     for vid in sorted(view_names):
         if vid in (ch["view"], ch["speech_view"]) or vid not in game.views:
@@ -334,13 +347,16 @@ def import_characters(args):
     g = agf.Game(os.path.join(src, "Game.agf"))
     sf = spr.SpriteFile(os.path.join(src, "acsprset.spr"))
     scripts = [open(p, encoding="utf-8", errors="replace").read() for p in glob.glob(os.path.join(src, "*.asc"))]
+    scripts += [d["script"] or "" for d in g.dialogs]
     views_used = _views_used_by(scripts, g)
+    outfits_used = _views_used_by(scripts, g, "ChangeView")
     for ch in g.characters:
         cid = S.char_id(ch["script_name"])
         out_dir = os.path.join(game_dir, "characters", cid)
         shutil.rmtree(os.path.join(out_dir, "frames"), ignore_errors=True)
         os.makedirs(out_dir, exist_ok=True)
-        path, n = character_scene(g, ch, sf, out_dir, res_game + "/characters/" + cid, views_used.get(ch["script_name"], set()))
+        path, n = character_scene(g, ch, sf, out_dir, res_game + "/characters/" + cid, views_used.get(ch["script_name"], set()),
+                                  outfits_used.get(ch["script_name"], set()))
         print("  character %s: %s" % (cid, "%d animations" % n if path else "no graphics"))
 
 
@@ -391,12 +407,14 @@ def _set_project(project, title, w, h):
     return True
 
 
-def _views_used_by(src_texts, game):
-    """View ids referenced by LockView/Animate in the scripts, per character script name."""
+def _views_used_by(src_texts, game, method="LockView"):
+    """View ids referenced by LockView (or ChangeView) in the scripts, per character script name."""
     by_name = {S.snake(v["name"]).upper(): vid for vid, v in game.views.items()}
     used = {}
     for text in src_texts:
-        for who, view in re.findall(r"(\w+)\.LockView\(\s*(\w+)", text):
+        for who, view in re.findall(r"(\w+)\.%s\(\s*(\w+)" % method, text):
+            if who == "player" and game.player:
+                who = game.player["script_name"]
             if view.upper() in by_name:
                 used.setdefault(who, set()).add(by_name[view.upper()])
     return used
@@ -424,10 +442,13 @@ def import_game(args):
     music = [a["script_name"] for a in g.audio if a["type"].lower() == "music"]
     # "player" only for the AGS keyword: control can move to other characters (SetAsPlayer)
     tr = S.Translator("player", overlays=[x["name"] for x in overlays], engine_guis=engine_guis, music=music)
+    tr.char_views = {ch["script_name"]: S.snake(g.views[ch["view"]]["name"]) for ch in g.characters if ch["view"] in g.views}
 
     # characters
     scripts = [open(p, encoding="utf-8", errors="replace").read() for p in glob.glob(os.path.join(src, "*.asc"))]
+    scripts += [d["script"] or "" for d in g.dialogs]
     views_used = _views_used_by(scripts, g)
+    outfits_used = _views_used_by(scripts, g, "ChangeView")
     lines = ["# Characters imported from AGS (%s)" % os.path.basename(src), ""]
     for ch in g.characters:
         cid = S.char_id(ch["script_name"])
@@ -441,7 +462,7 @@ def import_game(args):
             out_dir = os.path.join(game_dir, "characters", cid)
             os.makedirs(out_dir, exist_ok=True)
             path, n = character_scene(g, ch, sf, out_dir, res_game + "/characters/" + cid,
-                                      views_used.get(ch["script_name"], set()))
+                                      views_used.get(ch["script_name"], set()), outfits_used.get(ch["script_name"], set()))
             print("  character %s: %s" % (cid, "%d animations" % n if path else "no graphics"))
     with open(os.path.join(game_dir, "characters.adv"), "w") as f:
         f.write("\n".join(lines).rstrip() + "\n")

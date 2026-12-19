@@ -25,6 +25,8 @@ ROOM_EVENTS = ["walk_off_left", "walk_off_right", "walk_off_bottom", "walk_off_t
                "load", "repeatedly", "after_fade_in", "leave", "unload"]
 HOTSPOT_EVENTS = ["walk_on", "look", "interact", "useinv", "talk", "any", "mouse_over", "pick", "mode8", "mode9"]
 OBJECT_EVENTS = ["look", "interact", "talk", "useinv", "any", "pick", "mode8", "mode9"]
+EVENT_VERBS = {"look": "look", "interact": "use", "talk": "talk", "useinv": "useinv", "any": "any",
+               "pick": "pick", "mode8": "any", "mode9": "any"}
 
 
 def vec(points):
@@ -241,6 +243,12 @@ def import_room(args, sprites=None, tr=None, start=None, quiet=False):
             f.write(src)
         prog = S.Parser(src).program()
         funcs = prog["functions"]
+        # room script variables are local to the room: prefix them like the functions
+        tr.local_vars = {}
+        for g in list(prog["globals"]):
+            m = re.match(r"^\s*(?:bool|int|float|short|char|String)\s+(\w+)\s*(?:=\s*(.+?))?\s*;\s*$", g, re.S)
+            if m:
+                tr.local_vars[m.group(1)] = "%s_%s" % (rid, S.snake(m.group(1)))
         event_of = {}
         for idx, fn in enumerate(room.room_events):
             if fn and idx < len(ROOM_EVENTS):
@@ -267,13 +275,33 @@ def import_room(args, sprites=None, tr=None, start=None, quiet=False):
         # AGS room functions are local to the room, AdvScript functions are global:
         # prefix them with the room id so rooms can reuse the same names
         tr.local_fns = {n: "%s_%s" % (rid, S.snake(n)) for n in funcs}
-        handlers, other = S.translate_handlers(funcs, tr, hot_names)
+        bound = {}
+        for k, h in enumerate(room.hotspots):
+            hid = S.hotspot_id(h.get("script_name") or "hHotspot%d" % k)
+            for idx, fn in enumerate(h.get("events") or []):
+                if fn and idx < len(HOTSPOT_EVENTS) and HOTSPOT_EVENTS[idx] in EVENT_VERBS:
+                    bound[fn] = ("hotspot", hid, EVENT_VERBS[HOTSPOT_EVENTS[idx]])
+        for k, o in enumerate(room.objects):
+            oid = S.obj_id(o.get("script_name") or "oObject%d" % k)
+            for idx, fn in enumerate(o.get("events") or []):
+                if fn and idx < len(OBJECT_EVENTS) and OBJECT_EVENTS[idx] in EVENT_VERBS:
+                    bound[fn] = ("object", oid, EVENT_VERBS[OBJECT_EVENTS[idx]])
+        handlers, other = S.translate_handlers(funcs, tr, hot_names, bound)
         adv_lines += handlers
         for name in other:
             adv_lines += S.translate_function(name, funcs[name], tr)
         tr.local_fns = {}
+        var_lines = []
         for g in prog["globals"]:
-            adv_lines.append("# TODO AGS (global): " + " ".join(g.split()))
+            m = re.match(r"^\s*(?:bool|int|float|short|char|String)\s+(\w+)\s*(?:=\s*(.+?))?\s*;\s*$", g, re.S)
+            if m:
+                val = m.group(2) or ("\"\"" if g.strip().startswith("String") else ("false" if g.strip().startswith("bool") else "0"))
+                var_lines.append("var %s = %s" % (tr.local_vars[m.group(1)], val.strip()))
+            else:
+                adv_lines.append("# TODO AGS (global): " + " ".join(g.split()))
+        tr.local_vars = {}
+        if var_lines:
+            adv_lines[3:3] = var_lines + [""]
         report.append("script: %d statements translated, %d left as TODO" % (tr.translated - t0, tr.todo - d0))
     with open(os.path.join(out_dir, rid + ".adv"), "w") as f:
         f.write("\n".join(adv_lines).rstrip() + "\n")

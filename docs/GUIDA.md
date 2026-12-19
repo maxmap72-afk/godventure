@@ -251,6 +251,11 @@ glielo impedisce: una guardia che dà le spalle e deve restare così (da uno scr
 Se manca una variante il motore ripiega su quella più vicina (`walk_left` → `walk_side`
 specchiata → `walk_down` → `walk` → `idle`). Per l'animazione di raccolta usa `pickup`.
 
+**Costumi.** `outfit ray tuta` fa usare a Ray le animazioni `tuta_walk_*`, `tuta_idle_*` e
+`tuta_talk_*` al posto di `walk_*`, `idle_*` e `talk_*`, dove la scena le ha (le altre restano
+quelle normali); `outfit ray none` lo riporta com'era, `outfit tuta` vale per il protagonista.
+Il costume resta anche cambiando stanza ed è salvato con la partita (è il `ChangeView` di AGS).
+
 **Due tipi di PNG.** Un personaggio *dichiarato* in `characters.adv` è gestito dal motore:
 può cambiare stanza (`place beppe in faro at scala`), la sua posizione viene salvata e può
 diventare il protagonista (`control beppe`, stile Maniac Mansion). Un `AdvCharacter` messo
@@ -796,8 +801,8 @@ walk-behind diventano sprite ritagliati dallo sfondo e ordinati alla loro *basel
 bordi della stanza con un evento diventano regioni `edge_left`, `edge_right`... Il codice
 viene tradotto in AdvScript: `Say`, `SayAt` (`john@476,172: testo`), `Walk` (anche relativo
 e `eAnywhere`), inventario, `ChangeRoom`, `SetAsPlayer`, dialoghi, cutscene, `Wait`,
-`LockView`, `PlayVideo`, musica e suoni, GUI mostrate/nascoste, il modulo *Verbs* a 9 verbi
-(`AnyClick`, `UsedAction`, `MovePlayer`), `ActiveInventory`, `Game.DoOnceOnly`... Ciò che
+`LockView`, `ChangeView` (`outfit`), le variabili delle stanze (`var roomN_nome`), `PlayVideo`, musica e suoni, GUI mostrate/nascoste, il modulo *Verbs* a 9 verbi
+(`AnyClick`, `UsedAction`, `MovePlayer`, `AnyClickWalkLookPick`; anche i gestori `Mode8`), `ActiveInventory`, `Game.DoOnceOnly`... Ciò che
 non sa tradurre resta nel file come `# TODO AGS:` con il codice originale; lo script
 originale viene copiato in `rooms/<id>/ags/`. Il controllo (lint) elenca poi i riferimenti
 ancora da sistemare. I dialoghi di `Game.agf` diventano blocchi `dialog` in `game/dialogs.adv`: `@S` è

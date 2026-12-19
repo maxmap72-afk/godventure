@@ -48,6 +48,13 @@ signal movement_finished(reached: bool)
 @export var skin_color := Color(1.0, 0.82, 0.66)
 @export var hair_color := Color(0.3, 0.18, 0.1)
 
+## Outfit (set by the `outfit` statement): NAME_walk_*, NAME_idle_*, NAME_talk_* animations are
+## used instead of walk_*, idle_*, talk_* where the sprite has them.
+var outfit := "":
+	set(v):
+		outfit = v
+		if is_inside_tree():
+			_update_anim()
 var is_walking := false
 var is_talking := false
 var _path := PackedVector2Array()
@@ -372,8 +379,20 @@ func _update_anim() -> void:
 	if _sprite == null or _sprite.sprite_frames == null or _custom_anim != "":
 		return
 	var base := "walk" if is_walking else ("talk" if is_talking else "idle")
+	if outfit != "" and _play_dir(outfit + "_" + base):
+		return
+	if outfit != "" and base == "walk" and not _has_dir(base) and _play_dir(outfit + "_idle"):
+		return
 	if not _play_dir(base) and base != "idle":
 		_play_dir("idle")
+
+
+func _has_dir(base: String) -> bool:
+	var frames := _sprite.sprite_frames
+	for d in ["", "_down", "_up", "_left", "_right", "_side"]:
+		if frames.has_animation(base + d):
+			return true
+	return false
 
 
 func _play_dir(base: String) -> bool:

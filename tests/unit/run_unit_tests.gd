@@ -24,6 +24,7 @@ func _init() -> void:
 	test_parser_errors()
 	test_parser_say_at()
 	test_parser_fade()
+	test_outfit()
 	test_pathfinder()
 	test_trails()
 	test_walk_behind()
@@ -125,6 +126,20 @@ func test_parser_say_at() -> void:
 	var b: Array = p.handlers[0].body
 	check(b[0].k == "say" and b[0].who == "nina" and b[0].at == Vector2(586, 60) and b[0].text == "Over here", "say at a fixed position")
 	check(b[1].at == null and b[1].mood == "sad", "plain say has no position")
+
+
+func test_outfit() -> void:
+	var p := AdvParser.parse("on enter:\n    outfit ray tuta\n    outfit civile\n    outfit ray none\n", "res://t.adv")
+	check(p.errors.is_empty(), "outfit parses: %s" % str(p.errors))
+	var b: Array = p.handlers[0].body
+	check(b[0].k == "outfit" and b[0].who == "ray" and b[0].name == "tuta", "outfit character name")
+	check(b[1].who == "player" and b[1].name == "civile", "outfit of the player")
+	check(AdvParser.parse("on enter:\n    outfit a b c\n", "res://t.adv").errors.size() == 1, "outfit with too many words")
+	var st := AdvState.new()
+	st.outfits = {"ray": "tuta"}
+	var back := AdvState.new()
+	back.from_dict(JSON.parse_string(JSON.stringify(st.to_dict())))
+	check(back.outfits.get("ray", "") == "tuta", "outfits are saved")
 
 
 func test_parser_fade() -> void:

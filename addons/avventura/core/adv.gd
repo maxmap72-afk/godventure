@@ -380,6 +380,7 @@ func _enter_room(room_id: String, at: String, how: String, pos: Variant = null) 
 	_apply_room_state()
 	_spawn_characters()
 	var pc := _ensure_player()
+	_apply_outfits()
 	if pc:
 		var c: Dictionary = state.chars[state.player]
 		if how == "load" or (at == "" and c.get("room", "") == room_id and c.get("pos") is Vector2 and how != "new"):
@@ -624,6 +625,7 @@ func create_character(id: String) -> AdvCharacter:
 		node = AdvCharacter.new()
 	node.hotspot_id = id
 	node.name = id
+	node.outfit = str(state.outfits.get(id, ""))
 	if decl.get("name", "") != "":
 		node.display_name = decl.name
 	var p: Dictionary = decl.get("props", {})
@@ -695,6 +697,29 @@ func place(who: String, room_id: String, loc: Variant, anywhere: bool = false) -
 
 
 ## Switches the character controlled by the player (Maniac Mansion style).
+## Dresses a character in an outfit: its walk/idle/talk animations become NAME_walk_*,
+## NAME_idle_*, NAME_talk_* where the scene has them (like AGS ChangeView). "" or "none" = normal.
+func set_outfit(who: String, outfit: String) -> void:
+	var id := resolve_char(who)
+	if outfit == "none":
+		outfit = ""
+	if outfit == "":
+		state.outfits.erase(id)
+	else:
+		state.outfits[id] = outfit
+	var node := get_character(id)
+	if node:
+		node.outfit = outfit
+
+
+func _apply_outfits() -> void:
+	if room == null:
+		return
+	for h in room.get_hotspots():
+		if h is AdvCharacter:
+			h.outfit = str(state.outfits.get(h.get_id(), ""))
+
+
 func set_player(id: String) -> void:
 	if not state.chars.has(id):
 		if get_character(id) == null:

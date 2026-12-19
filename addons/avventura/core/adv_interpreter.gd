@@ -170,6 +170,8 @@ func exec(st: Dictionary, ctx: Ctx) -> int:
 				adv.place(st.who, st.room, loc, st.get("anywhere", false))
 		"control":
 			await adv.set_player(st.name)
+		"outfit":
+			adv.set_outfit(st.who, st.name)
 		"dialog":
 			return await run_dialog(st.name, ctx)
 		"end":

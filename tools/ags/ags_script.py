@@ -370,6 +370,8 @@ class Translator:
         self.local_fns = {}                  # room script functions: AGS name -> AdvScript name
         self.used_fns = set()                # AdvScript names of the script functions called
         self.in_dialog = False               # translating code inside an AGS dialog script
+        self.local_vars = {}                 # room script variables: AGS name -> AdvScript name
+        self.char_views = {}                 # character script name -> its normal view (snake case)
         self.todo = 0
         self.translated = 0
         self.used_items = set()
@@ -390,7 +392,7 @@ class Translator:
                 return v
             if v[:1] in "ic" and len(v) > 1 and v[1].isupper():
                 raise Untranslatable(v)
-            return snake(v)
+            return self.local_vars.get(v, snake(v))
         if k == "un":
             return ("not " if e["op"] == "!" else "-") + self.expr(e["a"])
         if k == "bin":
@@ -409,6 +411,10 @@ class Translator:
                 return '%s %s "%s"' % (fn, e["op"], room_id(b["v"]))
             if e["op"] in ("&", "|", "^"):
                 raise Untranslatable("bitwise")
+            # x == true -> x ; x == false / x != true -> not x
+            if e["op"] in ("==", "!=") and b["k"] == "id" and b["v"] in ("true", "false"):
+                positive = (e["op"] == "==") == (b["v"] == "true")
+                return self.expr(a) if positive else "not " + self._paren(self.expr(a))
             return "%s %s %s" % (self.expr(a), ops.get(e["op"], e["op"]), self.expr(b))
         if k == "call":
             name = dotted(e["fn"]) or ""
@@ -426,13 +432,24 @@ class Translator:
                 return "random(0, %s)" % self.expr(args[0])
             if name == "Game.DoOnceOnly":
                 raise Untranslatable("DoOnceOnly")
+            if name in ("Verbs.UsedAction", "UsedAction") and args and (dotted(args[0]) or "") in VERB_ACTIONS:
+                return 'verb == "%s"' % VERB_ACTIONS[dotted(args[0])]
             raise Untranslatable(name)
         if k == "member":
             d = dotted(e) or ""
             if d in ("player.Room",):
                 return "room()"
+            # oDoor.Visible -> shown(door)
+            if d.endswith(".Visible"):
+                obj = d[:-8]
+                if obj.startswith("o") and len(obj) > 1 and obj[1].isupper():
+                    return "shown(%s)" % obj_id(obj)
             raise Untranslatable(d)
         raise Untranslatable(k)
+
+    @staticmethod
+    def _paren(x):
+        return "(%s)" % x if " " in x and not (x.startswith("(") and x.endswith(")")) else x
 
     def say_text(self, e):
         if e["k"] == "str":
@@ -494,7 +511,7 @@ class Translator:
             if s["val"] is None:
                 return []
             try:
-                return [ind + "set %s = %s" % (snake(s["name"]), self.expr(s["val"]))]
+                return [ind + "set %s = %s" % (self.local_vars.get(s["name"], snake(s["name"])), self.expr(s["val"]))]
             except Untranslatable:
                 return self.todo_lines(s["src"], ind)
         if k == "if":
@@ -549,6 +566,10 @@ class Translator:
         if k == "assign":
             target = dotted(e["target"]) or ""
             val = e["val"]
+            if target in ("mouse.Visible", "Mouse.Visible"):
+                return [ind + "# AGS: mouse.Visible = %s (the engine shows the cursor)" % self.expr(val)]
+            if target in ("Game.SpeechFont", "Game.NormalFont"):
+                return [ind + "# AGS: %s (the game font is game/gui/font.ttf)" % target]
             if target.endswith(".Visible") and val["k"] == "id" and val["v"] in ("true", "false"):
                 obj = target[:-8]
                 if obj.startswith("o") and len(obj) > 1 and obj[1].isupper():
@@ -565,11 +586,13 @@ class Translator:
             if e["target"]["k"] == "id":
                 op = e["op"]
                 if op in ("=", "+=", "-="):
-                    return [ind + "set %s %s %s" % (snake(e["target"]["v"]), op, self.expr(val))]
+                    name = self.local_vars.get(e["target"]["v"], snake(e["target"]["v"]))
+                    return [ind + "set %s %s %s" % (name, op, self.expr(val))]
             raise Untranslatable(target)
         if k == "incdec":
             if e["a"]["k"] == "id":
-                return [ind + "set %s %s 1" % (snake(e["a"]["v"]), "+=" if e["op"] == "++" else "-=")]
+                name = self.local_vars.get(e["a"]["v"], snake(e["a"]["v"]))
+                return [ind + "set %s %s 1" % (name, "+=" if e["op"] == "++" else "-=")]
             raise Untranslatable("incdec")
         if k != "call":
             raise Untranslatable(k)
@@ -581,6 +604,12 @@ class Translator:
             if frames.isdigit():
                 return [ind + "wait %s" % _fmt(int(frames) / float(GAME_FPS))]
             return [ind + "wait %s / %d" % (frames, GAME_FPS)]
+        if name == "ShowTextCentered" and args:
+            return [ind + "narrator: " + self.say_text(args[0])]
+        if method == "SetIdleView":
+            return [ind + "# AGS: %s.SetIdleView (idle animations come from the character scene)" % obj]
+        if name in ("Verbs.AnyClickWalk", "Verbs.AnyClickWalkLook", "Verbs.AnyClickWalkLookPick") and len(args) >= 2:
+            return self.any_click(name.split(".")[1], args, ind)
         if name in ("Display", "DisplayAt") and args:
             text = args[-1] if name == "Display" else args[-1]
             return [ind + "narrator: " + self.say_text(args[0] if name == "Display" else text)]
@@ -601,7 +630,7 @@ class Translator:
             if method == "SayBackground":
                 return [ind + "bg:", ind + "    " + line]
             return [ind + line]
-        if method == "Walk" and obj and len(args) >= 2:
+        if method in ("Walk", "Move") and obj and len(args) >= 2:
             who = char_id(obj) if obj != self.player else "player"
             flags = [dotted(a) for a in args[2:]]
             suffix = (" nowait" if "eNoBlock" in flags else "") + (" anywhere" if "eAnywhere" in flags else "")
@@ -633,6 +662,13 @@ class Translator:
             return [ind + "place %s in %s%s" % (char_id(obj), r, pos)]
         if method == "LockView" and args:
             return [ind + "anim %s %s loop" % (char_id(obj), snake(dotted(args[0]) or "view"))]
+        if method == "ChangeView" and args:
+            view = snake(dotted(args[0]) or "")
+            if not view:
+                raise Untranslatable(name)
+            who = char_id(obj) if obj not in ("player", self.player) else "player"
+            normal = self.char_views.get(obj) if obj not in ("player",) else None
+            return [ind + "outfit %s %s" % (who, "none" if view == normal else view)]
         if method == "UnlockView":
             return [ind + "anim %s idle" % char_id(obj)]
         if method == "SetAsPlayer":
@@ -656,6 +692,32 @@ class Translator:
             self.used_fns.add(fn)
             return [ind + "call %s%s" % (fn, arg)]
         raise Untranslatable(name)
+
+
+def _any_click(self, kind, args, ind):
+    """Verbs.AnyClickWalk / AnyClickWalkLook / AnyClickWalkLookPick (x, y, dir, lookat, objectID, item)
+    of the 9-verb template: walk there, face, then answer 'look' or pick the object up."""
+    out = [ind + "walk to %s, %s" % (self.expr(args[0]), self.expr(args[1]))]
+    d = DIRECTIONS.get(dotted(args[2]) or "") if len(args) > 2 else None
+    if d:
+        out.append(ind + "face player %s" % d)
+    branches = []
+    if kind in ("AnyClickWalkLook", "AnyClickWalkLookPick") and len(args) > 3 and args[3]["k"] == "str" and args[3]["v"]:
+        branches.append(('verb == "look"', ["player: " + self.say_text(args[3])]))
+    if kind == "AnyClickWalkLookPick" and len(args) > 5 and args[5]["k"] == "id":
+        o = dotted(args[4]) or ""
+        o = o[:-3] if o.endswith(".ID") else o
+        item = item_id(args[5]["v"])
+        self.used_items.add(item)
+        pick = ("pickup %s as %s" % (obj_id(o), item)) if o.startswith("o") else ("inventory add %s" % item)
+        branches.append(('verb == "pick"', [pick]))
+    for i, (cond, body) in enumerate(branches):
+        out.append(ind + ("if " if i == 0 else "elif ") + cond + ":")
+        out += [ind + "    " + b for b in body]
+    return out
+
+
+Translator.any_click = _any_click
 
 
 def gui_id(name):
@@ -838,19 +900,23 @@ class Handlers:
         return out
 
 
-def translate_handlers(funcs, tr, target_names=None):
-    """Turns event functions into `on ...:` blocks. Returns (lines, other_function_names)."""
+def translate_handlers(funcs, tr, target_names=None, bound=None):
+    """Turns event functions into `on ...:` blocks. Returns (lines, other_function_names).
+    bound: {function name: (kind, target, verb)} from the room's event tables, for functions
+    whose names don't follow the cX_Look pattern."""
     hs = Handlers()
     out = []
     other = []
     for name, f in funcs.items():
         if f["body"] is None:
             continue
-        ht = handler_target(name)
+        ht = handler_target(name) or (bound or {}).get(name)
         if ht is None:
             other.append(name)
             continue
         kind, target, verb = ht
+        if verb in ("mode8", "mode9"):
+            verb = "any"
         if target_names and target in target_names:
             target = target_names[target]
         if verb in ("walk_onto", "walk_off"):

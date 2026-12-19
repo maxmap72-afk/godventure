@@ -234,6 +234,9 @@ func _stmt(st: Dictionary, scope: String, path: String, locals: Dictionary, in_d
 					_add(path, line, "error", "room '%s' has no entry or hotspot '%s'" % [r, st.loc.id])
 		"control":
 			_char(st.name, scope, path, line)
+		"outfit":
+			if st.who != "player":
+				_char(st.who, scope, path, line)
 		"dialog":
 			if not reg.dialogs.has(st.name):
 				_add(path, line, "error", "unknown dialog '%s'%s" % [st.name, _hint(st.name, reg.dialogs.keys())])

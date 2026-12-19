@@ -256,6 +256,11 @@ If a variant is missing, the engine falls back to the closest one (`walk_left` �
 `walk_side` mirrored → `walk_down` → `walk` → `idle`). For the pick-up animation use
 `pickup`.
 
+**Outfits.** `outfit ray suit` makes Ray use the `suit_walk_*`, `suit_idle_*` and
+`suit_talk_*` animations instead of `walk_*`, `idle_*` and `talk_*`, where the scene has them
+(the others stay the normal ones); `outfit ray none` brings him back, `outfit suit` applies to
+the player. The outfit stays across rooms and is saved with the game (it's AGS's `ChangeView`).
+
 **Two kinds of NPC.** A character *declared* in `characters.adv` is managed by the engine:
 it can change room (`place beppe in lighthouse at stairs`), its position is saved and it can
 become the player character (`control beppe`, Maniac Mansion style). An `AdvCharacter`
@@ -800,8 +805,8 @@ walk-behinds become sprites cut out of the background and sorted at their *basel
 edges with an event become the regions `edge_left`, `edge_right`... The code is translated
 into AdvScript: `Say`, `SayAt` (`john@476,172: text`), `Walk` (also relative, and
 `eAnywhere`), inventory, `ChangeRoom`, `SetAsPlayer`, dialogs, cutscenes, `Wait`,
-`LockView`, `PlayVideo`, music and sounds, GUIs shown/hidden, the 9-verb *Verbs* module
-(`AnyClick`, `UsedAction`, `MovePlayer`), `ActiveInventory`, `Game.DoOnceOnly`... Whatever it
+`LockView`, `ChangeView` (`outfit`), room variables (`var roomN_name`), `PlayVideo`, music and sounds, GUIs shown/hidden, the 9-verb *Verbs* module
+(`AnyClick`, `UsedAction`, `MovePlayer`, `AnyClickWalkLookPick`; `Mode8` handlers too), `ActiveInventory`, `Game.DoOnceOnly`... Whatever it
 can't translate stays in the file as `# TODO AGS:` with the original code; the original
 script is copied into `rooms/<id>/ags/`. The check (lint) then lists the references that
 still need fixing. The dialogs in `Game.agf` become `dialog` blocks in `game/dialogs.adv`: `@S` is
